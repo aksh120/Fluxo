@@ -18,7 +18,7 @@ import {
   Trash2,
   RefreshCw,
   Sliders,
-  Sparkles,
+  Zap,
   Volume2,
   ThumbsUp,
   ThumbsDown,
@@ -254,8 +254,8 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
         flexDirection: 'column',
         height: '100%',
         width: '100%',
-        backgroundColor: 'var(--bg-primary, #0B0F19)',
-        color: 'var(--text-main, #F8FAFC)',
+        backgroundColor: 'var(--bg-primary)',
+        color: 'var(--text-primary)',
         overflowY: 'auto',
         padding: '20px 28px',
         gap: '20px',
@@ -280,17 +280,17 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div
             style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #00F2FE 0%, #4FACFE 100%)',
+              width: '40px',
+              height: '40px',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--accent-cyan)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 20px rgba(0, 242, 254, 0.4)'
+              boxShadow: 'var(--shadow-sm)'
             }}
           >
-            <Compass size={24} color="#0B0F19" />
+            <Compass size={22} color="#080809" />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -349,7 +349,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
               border: '1px solid rgba(255, 255, 255, 0.06)'
             }}
           >
-            <Volume2 size={15} color="var(--accent-cyan, #00F2FE)" />
+            <Volume2 size={15} color="var(--accent-cyan)" />
             <span>WASAPI 48kHz Stereo</span>
           </div>
 
@@ -360,11 +360,11 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              background: showConfigDrawer ? 'rgba(0, 242, 254, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+              background: showConfigDrawer ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255, 255, 255, 0.05)',
               border: '1px solid rgba(255, 255, 255, 0.1)',
               borderRadius: '10px',
               padding: '8px 14px',
-              color: showConfigDrawer ? 'var(--accent-cyan, #00F2FE)' : '#F8FAFC',
+              color: showConfigDrawer ? 'var(--accent-cyan)' : 'var(--text-primary)',
               cursor: 'pointer',
               fontSize: '13px',
               fontWeight: 600,
@@ -408,20 +408,17 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
               gap: '8px',
               background:
                 engineState === 'playing' || engineState === 'transitioning'
-                  ? 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)'
-                  : 'linear-gradient(135deg, #00F2FE 0%, #4FACFE 100%)',
-              color: engineState === 'playing' || engineState === 'transitioning' ? '#FFF' : '#0B0F19',
+                  ? '#EF4444'
+                  : 'var(--accent-emerald)',
+              color: engineState === 'playing' || engineState === 'transitioning' ? '#FFF' : '#080809',
               border: 'none',
-              borderRadius: '12px',
-              padding: '10px 22px',
-              fontSize: '14px',
+              borderRadius: 'var(--radius-sm)',
+              padding: '9px 18px',
+              fontSize: '13px',
               fontWeight: 700,
               cursor: 'pointer',
-              boxShadow:
-                engineState === 'playing' || engineState === 'transitioning'
-                  ? '0 0 20px rgba(239, 68, 68, 0.4)'
-                  : '0 0 24px rgba(0, 242, 254, 0.4)',
-              transition: 'all 0.2s ease'
+              boxShadow: 'var(--shadow-sm)',
+              transition: 'background-color 0.15s ease'
             }}
           >
             {engineState === 'playing' || engineState === 'transitioning' ? (
@@ -431,7 +428,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
               </>
             ) : (
               <>
-                <Play size={16} fill="#0B0F19" />
+                <Play size={16} fill="#080809" />
                 <span>Start DJ</span>
               </>
             )}
@@ -564,11 +561,11 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                         borderRadius: '8px',
                         border:
                           config.energyProfile === p
-                            ? '1px solid var(--accent-cyan, #00F2FE)'
+                            ? '1px solid var(--accent-cyan)'
                             : '1px solid rgba(255, 255, 255, 0.08)',
                         background:
-                          config.energyProfile === p ? 'rgba(0, 242, 254, 0.15)' : 'rgba(255, 255, 255, 0.04)',
-                        color: config.energyProfile === p ? '#00F2FE' : '#94A3B8',
+                          config.energyProfile === p ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255, 255, 255, 0.04)',
+                        color: config.energyProfile === p ? 'var(--accent-cyan)' : 'var(--text-secondary)',
                         fontSize: '12px',
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -585,8 +582,8 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
             {/* Vocal vs Instrumental Preference */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '12px' }}>
-                <span style={{ color: '#94A3B8' }}>Vocal Crossover Priority</span>
-                <span style={{ color: '#00F2FE', fontWeight: 600 }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Vocal Crossover Priority</span>
+                <span style={{ color: 'var(--accent-cyan)', fontWeight: 600 }}>
                   {Math.round(config.vocalPreferenceRatio * 100)}%
                 </span>
               </div>
@@ -601,7 +598,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                   setConfig(upd);
                   engine.updateConfig(upd);
                 }}
-                style={{ width: '100%', accentColor: 'var(--accent-cyan, #00F2FE)' }}
+                style={{ width: '100%', accentColor: 'var(--accent-cyan)' }}
               />
             </div>
 
@@ -664,7 +661,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
         {/* Left: Now Playing Track + Scrolling Waveform */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#00F2FE', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--accent-cyan)', letterSpacing: '0.05em' }}>
               NOW PLAYING • DECK {activeDeckId}
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -929,8 +926,8 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                 lineHeight: 1.4
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#EC4899', fontWeight: 600 }}>
-                <Sparkles size={14} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-cyan)', fontWeight: 600 }}>
+                <Zap size={14} />
                 <span>Planned Transition</span>
               </div>
               <div style={{ marginTop: '4px', color: '#E2E8F0' }}>
@@ -1141,11 +1138,11 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                     <button
                       onClick={() => handleLockToggle(item.id, item.isLocked)}
                       style={{
-                        background: item.isLocked ? 'rgba(0, 242, 254, 0.2)' : 'transparent',
+                        background: item.isLocked ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
                         border: 'none',
                         borderRadius: '6px',
                         padding: '6px',
-                        color: item.isLocked ? '#00F2FE' : '#94A3B8',
+                        color: item.isLocked ? 'var(--accent-cyan)' : 'var(--text-secondary)',
                         cursor: 'pointer'
                       }}
                       title={item.isLocked ? 'Unlock track' : 'Pin track position'}

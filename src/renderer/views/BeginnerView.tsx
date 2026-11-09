@@ -4,7 +4,7 @@ import {
   Pause,
   SkipForward,
   Disc,
-  Sparkles,
+  TrendingUp,
   Zap,
   Flame,
   Volume2,
@@ -51,8 +51,8 @@ export const BeginnerView: React.FC<BeginnerViewProps> = ({
 
   const vibeOptions = [
     { id: 'chill', label: 'Chill Lounge', icon: <Music2 size={16} color="var(--accent-cyan)" /> },
-    { id: 'building', label: 'Party Building', icon: <Sparkles size={16} color="#C084FC" /> },
-    { id: 'peak', label: 'Peak Hour', icon: <Flame size={16} color="#FF0080" /> },
+    { id: 'building', label: 'Energy Building', icon: <TrendingUp size={16} color="var(--accent-amber)" /> },
+    { id: 'peak', label: 'Peak Hour', icon: <Flame size={16} color="var(--accent-magenta)" /> },
     { id: 'steady', label: 'Steady Groove', icon: <Layers size={16} color="var(--accent-emerald)" /> }
   ];
 
@@ -188,8 +188,8 @@ export const BeginnerView: React.FC<BeginnerViewProps> = ({
                 gap: '8px'
               }}
             >
-              <Zap size={32} color="#00f2fe" className="pulse-indicator" />
-              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '14px', color: '#00f2fe' }}>
+              <Zap size={32} color="var(--accent-cyan)" className="pulse-indicator" />
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '14px', color: 'var(--accent-cyan)' }}>
                 CROSSOVER IN PROGRESS
               </span>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-secondary)' }}>
@@ -242,7 +242,7 @@ export const BeginnerView: React.FC<BeginnerViewProps> = ({
                 style={{
                   height: '100%',
                   width: `${activeDeck.duration > 0 ? (activeDeck.currentTime / activeDeck.duration) * 100 : 0}%`,
-                  background: 'linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta))',
+                  background: 'var(--accent-cyan)',
                   transition: 'width 0.1s linear'
                 }}
               />
@@ -258,15 +258,15 @@ export const BeginnerView: React.FC<BeginnerViewProps> = ({
             style={{
               padding: '12px 16px',
               borderRadius: 'var(--radius-md)',
-              backgroundColor: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-default)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Sparkles size={18} color="var(--accent-purple)" />
+              <Disc size={18} color="var(--accent-cyan)" />
               <div>
                 <span style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--text-muted)', display: 'block', fontWeight: 600 }}>
                   UP NEXT IN QUEUE

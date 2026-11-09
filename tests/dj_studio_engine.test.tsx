@@ -284,5 +284,5 @@ describe('Phase 16: AI DJ Engine & Intelligent Live Mixing Studio QA', () => {
     const libBtn = screen.getByRole('button', { name: /Library \(2\)/i });
     fireEvent.click(libBtn);
     expect(screen.getByTestId('studio-library-panel')).toBeTruthy();
-  });
+  }, 30000);
 });

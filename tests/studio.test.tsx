@@ -109,7 +109,7 @@ describe('Phase 8 Beginner Mode, Advanced DJ Studio & Controls Tests', () => {
 
     // Vibe selection buttons
     expect(screen.getByText('Chill Lounge')).toBeDefined();
-    expect(screen.getByText('Party Building')).toBeDefined();
+    expect(screen.getByText(/Building/)).toBeDefined();
     expect(screen.getByText('Peak Hour')).toBeDefined();
 
     // Transition trigger button

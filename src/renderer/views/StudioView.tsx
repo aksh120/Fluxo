@@ -7,7 +7,6 @@ import {
   Volume2,
   Sliders,
   RotateCcw,
-  Sparkles,
   ArrowLeft,
   ArrowRight,
   Cpu,
@@ -306,7 +305,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   textTransform: 'uppercase',
                   cursor: 'pointer',
                   backgroundColor: djMode === mode ? 'var(--deck-a-primary)' : 'transparent',
-                  color: djMode === mode ? '#0B0F19' : 'var(--text-muted)',
+                  color: djMode === mode ? 'var(--bg-primary)' : 'var(--text-muted)',
                   transition: 'all 0.15s ease'
                 }}
               >
@@ -350,9 +349,9 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     borderRadius: '2px',
                     backgroundColor:
                       (deckA.isPlaying || deckB.isPlaying) && i < 6
-                        ? '#10B981'
+                        ? '#22C55E'
                         : (deckA.isPlaying || deckB.isPlaying) && i < 7
-                        ? '#F59E0B'
+                        ? '#F97316'
                         : 'rgba(255, 255, 255, 0.1)'
                   }}
                 />

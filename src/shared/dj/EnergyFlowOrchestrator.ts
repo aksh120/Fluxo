@@ -35,7 +35,7 @@ export const ENERGY_PROFILES: Record<EnergyProfileType, EnergyProfileConfig> = {
     type: 'wave',
     name: 'Dynamic Waves',
     description: 'Alternates between energetic crescendos and melodic recovery valleys',
-    iconName: 'Sparkles',
+    iconName: 'Waves',
     calculateTargetEnergy: (index: number) => {
       // Periodic wave cycle with a period of ~5 tracks
       const cyclePos = (index % 5) / 5;

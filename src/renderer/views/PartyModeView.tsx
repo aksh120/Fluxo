@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Sparkles,
+  Waves,
   Zap,
   Flame,
   Radio,
@@ -190,7 +190,7 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
   const partyVibes = [
     { id: 'steady', ...ENERGY_PROFILES.steady, icon: <Radio size={18} /> },
     { id: 'building', ...ENERGY_PROFILES.building, icon: <Flame size={18} /> },
-    { id: 'wave', ...ENERGY_PROFILES.wave, icon: <Sparkles size={18} /> },
+    { id: 'wave', ...ENERGY_PROFILES.wave, icon: <Waves size={18} /> },
     { id: 'peak', ...ENERGY_PROFILES.peak, icon: <Zap size={18} /> }
   ] as const;
 
@@ -219,7 +219,7 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
           inset: 0,
           width: '100%',
           height: '100%',
-          opacity: 0.35,
+          opacity: 0.25,
           pointerEvents: 'none'
         }}
       />
@@ -231,13 +231,11 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
           padding: '28px 32px',
           position: 'relative',
           overflow: 'hidden',
-          background: isTransitioning
-            ? 'radial-gradient(ellipse at top, rgba(254, 9, 121, 0.22), transparent 70%), var(--glass-card)'
-            : 'radial-gradient(ellipse at top right, rgba(0, 242, 254, 0.16), transparent 70%), var(--glass-card)',
+          background: 'var(--bg-surface)',
           border: isTransitioning
             ? '1px solid var(--accent-magenta)'
-            : '1px solid var(--border-glass-hover)',
-          boxShadow: isTransitioning ? '0 0 30px rgba(254, 9, 121, 0.25)' : 'var(--shadow-md)'
+            : '1px solid var(--border-default)',
+          boxShadow: 'var(--shadow-md)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '24px', flexWrap: 'wrap' }}>

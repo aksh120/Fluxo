@@ -474,9 +474,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                             title="Load on Deck B"
                             onClick={() => onLoadDeck('B', track)}
                             style={{
-                              background: 'rgba(168, 85, 247, 0.12)',
-                              border: '1px solid rgba(168, 85, 247, 0.3)',
-                              color: 'var(--accent-purple)',
+                              background: 'var(--deck-b-bg)',
+                              border: '1px solid var(--deck-b-border)',
+                              color: 'var(--deck-b-primary)',
                               fontSize: '10px',
                               fontWeight: 700,
                               borderRadius: '4px',

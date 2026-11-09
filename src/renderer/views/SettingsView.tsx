@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   AlertTriangle,
   Play,
-  Sparkles
+  Zap
 } from 'lucide-react';
 import { Button } from '../components/Button';
 import { AudioContextManager, AudioDeviceInfo } from '../audio/AudioContextManager';
@@ -194,7 +194,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ platformInfo }) => {
             position: 'sticky',
             top: '0',
             alignSelf: 'flex-end',
-            backgroundColor: '#0F172A',
+            backgroundColor: 'var(--bg-elevated)',
             border: '1px solid var(--accent-cyan)',
             borderRadius: '8px',
             padding: '8px 14px',
@@ -209,7 +209,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ platformInfo }) => {
             marginBottom: '-40px'
           }}
         >
-          <Sparkles size={14} color="var(--accent-cyan)" />
+          <Zap size={14} color="var(--accent-cyan)" />
           {statusMessage}
         </div>
       )}

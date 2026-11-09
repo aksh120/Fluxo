@@ -13,7 +13,7 @@ import {
   ArrowDown,
   Volume2,
   Clock,
-  Sparkles,
+  Zap,
   Layers,
   Music,
   CheckCircle2,
@@ -68,7 +68,7 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
       lowGain: 1.0,
       midGain: 1.0,
       highGain: 1.0,
-      color: '#00F2FE'
+      color: '#38BDF8'
     };
     const trackB: TimelineTrack = {
       id: 'tl-2',
@@ -84,7 +84,7 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
       lowGain: 1.0,
       midGain: 1.0,
       highGain: 1.0,
-      color: '#7F00FF'
+      color: '#FB7185'
     };
     const transitions = MixProjectSerializer.syncTransitions([trackA, trackB], []);
     const updated = MixProjectSerializer.recalculateOffsets([trackA, trackB], transitions);
@@ -229,7 +229,7 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
       lowGain: 1.0,
       midGain: 1.0,
       highGain: 1.0,
-      color: project.tracks.length % 2 === 0 ? '#00F2FE' : '#7F00FF'
+      color: project.tracks.length % 2 === 0 ? '#38BDF8' : '#FB7185'
     };
 
     const updatedTracks = [...project.tracks, newTlTrack];
@@ -480,7 +480,7 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
             position: 'absolute',
             top: '8px',
             right: '24px',
-            backgroundColor: '#0F172A',
+            backgroundColor: 'var(--bg-elevated)',
             border: '1px solid var(--accent-indigo)',
             borderRadius: '8px',
             padding: '10px 16px',
@@ -494,7 +494,7 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
             gap: '8px'
           }}
         >
-          <Sparkles size={14} color="var(--accent-cyan)" />
+          <Zap size={14} color="var(--accent-cyan)" />
           {toastMessage}
         </div>
       )}
@@ -926,7 +926,7 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
               width: '100%',
               maxWidth: '560px',
               maxHeight: '480px',
-              backgroundColor: '#0F172A',
+              backgroundColor: 'var(--bg-elevated)',
               border: '1px solid var(--border-glass-hover)',
               borderRadius: '14px',
               display: 'flex',
