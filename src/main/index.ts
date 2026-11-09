@@ -9,6 +9,12 @@ import { StemSeparationManager } from './stems/StemSeparationManager';
 import { FFmpegEncoder } from './export/FFmpegEncoder';
 import { YouTubeAudioExtractorProvider } from './sources/YouTubeAudioExtractorProvider';
 
+// Hardware acceleration and Chromium configuration for older GPUs & silencing device polling
+// 1. Force Direct3D 11 backend for ANGLE: GT 730 / Kepler / Fermi GPUs do not support D3D12 Tier 2 resource binding
+app.commandLine.appendSwitch('use-angle', 'd3d11');
+// 2. Disable WebBluetooth scanning: avoids repetitive WinRT "Getting Default Adapter failed" logs when no BT adapter is present
+app.commandLine.appendSwitch('disable-features', 'WebBluetooth');
+
 let mainWindow: BrowserWindow | null = null;
 let activeEncoder: FFmpegEncoder | null = null;
 
@@ -31,9 +37,9 @@ function createWindow(): void {
     height: 840,
     minWidth: 1024,
     minHeight: 680,
-    title: 'Fluxo — Intelligent Music Crossover',
-    backgroundColor: '#0B0F19',
-    frame: false, // Custom sleek glassmorphic header
+    title: 'Fluxo — Dual-Deck DJ Audio Engine',
+    backgroundColor: '#080809',
+    frame: false, // Custom sleek hardware header
     webPreferences: {
       preload: PRELOAD_PATH,
       contextIsolation: true,
@@ -331,6 +337,8 @@ ipcMain.handle('shell:show-item-in-folder', async (_event, fullPath: string) => 
 const YT_SESSION_PARTITION = 'persist:youtube_session';
 const CHROME_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const GOOGLE_AUTH_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0';
 
 const youtubeCacheDir = path.join(app.getPath('userData'), 'media_cache', 'youtube');
 const youtubeCookiesPath = path.join(youtubeCacheDir, 'youtube_cookies.txt');
@@ -475,11 +483,178 @@ ipcMain.handle('youtube:logout', async () => {
   return { success: true };
 });
 
+ipcMain.handle('youtube:clear-login-rejections', async () => {
+  const ytSession = session.fromPartition(YT_SESSION_PARTITION);
+  try {
+    await ytSession.clearStorageData({
+      origin: 'https://accounts.google.com',
+      storages: ['cookies', 'localstorage', 'cachestorage']
+    });
+  } catch (err) {
+    console.warn('Failed to clear Google rejection storage:', err);
+  }
+  return { success: true };
+});
+
+let ytLoginWindow: BrowserWindow | null = null;
+
+ipcMain.handle('youtube:open-login-window', async () => {
+  if (ytLoginWindow && !ytLoginWindow.isDestroyed()) {
+    ytLoginWindow.focus();
+    return { success: true };
+  }
+
+  const ytSession = session.fromPartition(YT_SESSION_PARTITION);
+
+  // Clear any existing rejection markers on accounts.google.com so login starts clean
+  try {
+    await ytSession.clearStorageData({
+      origin: 'https://accounts.google.com',
+      storages: ['cookies', 'localstorage', 'cachestorage']
+    });
+  } catch {}
+
+  ytLoginWindow = new BrowserWindow({
+    width: 540,
+    height: 720,
+    title: 'Sign In — Google / YouTube',
+    autoHideMenuBar: true,
+    parent: mainWindow || undefined,
+    modal: false,
+    backgroundColor: '#0F172A',
+    webPreferences: {
+      partition: YT_SESSION_PARTITION,
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  ytLoginWindow.webContents.setUserAgent(GOOGLE_AUTH_USER_AGENT);
+
+  const checkRedirectAndAuth = async (url: string) => {
+    if (
+      (url.includes('youtube.com') || url.includes('music.youtube.com')) &&
+      !url.includes('accounts.google.com') &&
+      !url.includes('signin')
+    ) {
+      const cookies = await ytSession.cookies.get({ domain: '.youtube.com' });
+      const hasAuthCookie = cookies.some((c) =>
+        ['LOGIN_INFO', 'SID', 'HSID', 'SSID', 'APISID', 'SAPISID'].includes(c.name)
+      );
+
+      if (hasAuthCookie) {
+        await syncYouTubeCookiesToFile(ytSession, youtubeCookiesPath);
+        youtubeProvider.setCookiesFilePath(youtubeCookiesPath);
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('youtube:login-status-changed', { isLoggedIn: true });
+        }
+        if (ytLoginWindow && !ytLoginWindow.isDestroyed()) {
+          ytLoginWindow.close();
+          ytLoginWindow = null;
+        }
+      }
+    }
+  };
+
+  ytLoginWindow.webContents.on('did-navigate', (_event, url) => {
+    checkRedirectAndAuth(url);
+  });
+  ytLoginWindow.webContents.on('did-navigate-in-page', (_event, url) => {
+    checkRedirectAndAuth(url);
+  });
+
+  ytLoginWindow.webContents.on('dom-ready', () => {
+    const currentUrl = ytLoginWindow?.webContents.getURL() || '';
+    if (currentUrl.includes('accounts.google.com') || currentUrl.includes('accounts.youtube.com')) {
+      ytLoginWindow?.webContents.executeJavaScript(`
+        try {
+          delete Object.getPrototypeOf(navigator).webdriver;
+          Object.defineProperty(navigator, 'webdriver', { get: () => false });
+        } catch(e) {}
+        try {
+          delete Object.getPrototypeOf(navigator).userAgentData;
+          Object.defineProperty(navigator, 'userAgentData', { get: () => undefined });
+        } catch(e) {}
+      `).catch(() => {});
+    }
+  });
+
+  ytLoginWindow.on('closed', async () => {
+    ytLoginWindow = null;
+    const cookies = await ytSession.cookies.get({ domain: '.youtube.com' });
+    const hasAuthCookie = cookies.some((c) =>
+      ['LOGIN_INFO', 'SID', 'HSID', 'SSID', 'APISID', 'SAPISID'].includes(c.name)
+    );
+    if (hasAuthCookie) {
+      await syncYouTubeCookiesToFile(ytSession, youtubeCookiesPath);
+      youtubeProvider.setCookiesFilePath(youtubeCookiesPath);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('youtube:login-status-changed', { isLoggedIn: true });
+      }
+    }
+  });
+
+  await ytLoginWindow.loadURL(
+    'https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com'
+  );
+
+  return { success: true };
+});
+
 // App lifecycle
 app.whenReady().then(() => {
-  // Configure persistent YouTube embed session & clean modern Chrome User-Agent
+  // Strip Electron and Fluxo tokens from global fallback UA so it never leaks
+  app.userAgentFallback = CHROME_USER_AGENT;
+
+  // Configure persistent YouTube embed session & clean modern User-Agent
   const ytSession = session.fromPartition(YT_SESSION_PARTITION);
   ytSession.setUserAgent(CHROME_USER_AGENT);
+
+  // Intercept and sanitize headers for YouTube and Google
+  ytSession.webRequest.onBeforeSendHeaders(
+    { urls: ['*://*.google.com/*', '*://*.youtube.com/*'] },
+    (details, callback) => {
+      const url = details.url.toLowerCase();
+      const isGoogleAuth =
+        url.includes('accounts.google.com') ||
+        url.includes('accounts.youtube.com') ||
+        url.includes('myaccount.google.com') ||
+        url.includes('oauth2.googleapis.com');
+
+      if (isGoogleAuth) {
+        // Set Gecko/Firefox User Agent to bypass Chromium embedded botguard blocks
+        details.requestHeaders['User-Agent'] = GOOGLE_AUTH_USER_AGENT;
+        // Strip all sec-ch-ua headers so Google does not detect Blink signature
+        for (const key of Object.keys(details.requestHeaders)) {
+          if (key.toLowerCase().startsWith('sec-ch-ua')) {
+            delete details.requestHeaders[key];
+          }
+        }
+      } else {
+        // For YouTube web browsing and streaming, ensure clean Chrome UA without Electron tokens
+        if (!details.requestHeaders['User-Agent'] || details.requestHeaders['User-Agent'].includes('Electron')) {
+          details.requestHeaders['User-Agent'] = CHROME_USER_AGENT;
+        }
+      }
+
+      callback({ cancel: false, requestHeaders: details.requestHeaders });
+    }
+  );
+
+  // Detect and auto-prune rejection cookies if user lands on Google's rejected endpoint
+  ytSession.webRequest.onCompleted(
+    { urls: ['https://accounts.google.com/*'] },
+    async (details) => {
+      if (details.url.includes('/signin/rejected')) {
+        console.warn('Encountered Google sign-in rejected endpoint, clearing rejection markers...');
+        await ytSession.clearStorageData({
+          origin: 'https://accounts.google.com',
+          storages: ['cookies', 'cachestorage']
+        });
+      }
+    }
+  );
 
   // Sync cookies initially if present
   syncYouTubeCookiesToFile(ytSession, youtubeCookiesPath)
@@ -490,15 +665,46 @@ app.whenReady().then(() => {
     })
     .catch(() => {});
 
-  // Handle Google OAuth/sign-in popups within the same persistent partition
+  // Handle Google OAuth/sign-in popups and webviews within the same persistent partition
   app.on('web-contents-created', (_event, contents) => {
+    const updateContentsUA = (targetUrl: string) => {
+      if (
+        targetUrl.includes('accounts.google.com') ||
+        targetUrl.includes('accounts.youtube.com') ||
+        targetUrl.includes('myaccount.google.com')
+      ) {
+        contents.setUserAgent(GOOGLE_AUTH_USER_AGENT);
+      } else {
+        contents.setUserAgent(CHROME_USER_AGENT);
+      }
+    };
+
+    contents.on('will-navigate', (_e, navUrl) => updateContentsUA(navUrl));
+    contents.on('did-start-navigation', (_e, navUrl) => updateContentsUA(navUrl));
+
+    contents.on('dom-ready', () => {
+      const currentUrl = contents.getURL();
+      if (currentUrl.includes('accounts.google.com') || currentUrl.includes('accounts.youtube.com')) {
+        contents.executeJavaScript(`
+          try {
+            delete Object.getPrototypeOf(navigator).webdriver;
+            Object.defineProperty(navigator, 'webdriver', { get: () => false });
+          } catch(e) {}
+          try {
+            delete Object.getPrototypeOf(navigator).userAgentData;
+            Object.defineProperty(navigator, 'userAgentData', { get: () => undefined });
+          } catch(e) {}
+        `).catch(() => {});
+      }
+    });
+
     if (contents.getType() === 'webview') {
       contents.setWindowOpenHandler((_details) => {
         return {
           action: 'allow',
           overrideBrowserWindowOptions: {
             width: 520,
-            height: 680,
+            height: 700,
             autoHideMenuBar: true,
             title: 'Sign In — Google / YouTube',
             webPreferences: {

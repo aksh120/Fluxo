@@ -4,6 +4,9 @@ import electron from 'vite-plugin-electron';
 import renderer from 'vite-plugin-electron-renderer';
 import path from 'node:path';
 
+// Prevent Electron from running in Node CLI mode if inherited from parent process/IDE
+delete process.env.ELECTRON_RUN_AS_NODE;
+
 export default defineConfig({
   plugins: [
     react(),

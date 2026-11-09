@@ -94,7 +94,14 @@ const fluxoAPI: FluxoAPI = {
     return () => ipcRenderer.removeListener('youtube:playlist-progress', handler);
   },
   getYouTubeLoginStatus: () => ipcRenderer.invoke('youtube:get-login-status'),
-  logoutYouTube: () => ipcRenderer.invoke('youtube:logout')
+  logoutYouTube: () => ipcRenderer.invoke('youtube:logout'),
+  openYouTubeLoginWindow: () => ipcRenderer.invoke('youtube:open-login-window'),
+  clearYouTubeLoginRejection: () => ipcRenderer.invoke('youtube:clear-login-rejections'),
+  onYouTubeLoginStatusChanged: (callback) => {
+    const handler = (_event: any, status: any) => callback(status);
+    ipcRenderer.on('youtube:login-status-changed', handler);
+    return () => ipcRenderer.removeListener('youtube:login-status-changed', handler);
+  }
 };
 
 // Expose safe API to the renderer process
