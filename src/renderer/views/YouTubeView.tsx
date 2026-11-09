@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Zap,
   HardDrive,
-  Sparkles,
   ListPlus,
   Globe,
   ArrowLeft,
@@ -19,7 +18,11 @@ import {
   ListMusic,
   User,
   LogOut,
-  X
+  ShieldAlert,
+  Lock,
+  X,
+  Trash2,
+  Music
 } from 'lucide-react';
 import { Button } from '../components/Button';
 import { KeyBadge, BpmBadge, SourceBadge } from '../components/Badge';
@@ -53,6 +56,12 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
   });
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  // Downloaded Songs Library & Direct URL Downloader states
+  const [downloadedList, setDownloadedList] = useState<TrackMetadata[]>([]);
+  const [downloadFilter, setDownloadFilter] = useState('');
+  const [directDownloadUrl, setDirectDownloadUrl] = useState('');
+  const [isDirectDownloading, setIsDirectDownloading] = useState(false);
+
   // Persistent Login states
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isCheckingLogin, setIsCheckingLogin] = useState(false);
@@ -78,28 +87,34 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
     setTimeout(() => setStatusMessage(null), 4000);
   };
 
+  const refreshDownloadedList = async () => {
+    refreshCacheStats();
+    if (typeof window !== 'undefined' && (window as any).fluxoAPI?.getYoutubeCachedTracks) {
+      try {
+        const cachedList: TrackMetadata[] = await (window as any).fluxoAPI.getYoutubeCachedTracks();
+        if (cachedList) {
+          setDownloadedList(cachedList);
+          setExtractedTracks((prev) => {
+            const next = new Map(prev);
+            for (const t of cachedList) {
+              const videoId = t.id.replace(/^yt-/, '');
+              next.set(videoId, t);
+              next.set(t.id, t);
+            }
+            return next;
+          });
+        }
+      } catch (err) {
+        console.warn('Failed to load cached tracks:', err);
+      }
+    }
+  };
+
   // Load cache statistics, login status, and pre-populate all cached tracks on mount
   useEffect(() => {
     refreshCacheStats();
     checkLoginStatus();
-    if (typeof window !== 'undefined' && (window as any).fluxoAPI?.getYoutubeCachedTracks) {
-      (window as any).fluxoAPI
-        .getYoutubeCachedTracks()
-        .then((cachedList: TrackMetadata[]) => {
-          if (cachedList && cachedList.length > 0) {
-            setExtractedTracks((prev) => {
-              const next = new Map(prev);
-              for (const t of cachedList) {
-                const videoId = t.id.replace(/^yt-/, '');
-                next.set(videoId, t);
-                next.set(t.id, t);
-              }
-              return next;
-            });
-          }
-        })
-        .catch(console.error);
-    }
+    refreshDownloadedList();
   }, []);
 
   // Listen to batch playlist download progress
@@ -119,6 +134,46 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
       return unsub;
     }
   }, []);
+
+  // Listen to background login status changes (e.g. from dedicated sign-in window)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.fluxoAPI?.onYouTubeLoginStatusChanged) {
+      const unsub = window.fluxoAPI.onYouTubeLoginStatusChanged((status) => {
+        setIsLoggedIn(!!status.isLoggedIn);
+        if (status.isLoggedIn) {
+          showStatus('✓ Signed in to Google/YouTube! Session persisted permanently.');
+          refreshCacheStats();
+          // If user was on a sign-in or rejected screen, navigate back to YouTube homepage
+          setBrowserUrl('https://www.youtube.com');
+          setBrowserInputUrl('https://www.youtube.com');
+        }
+      });
+      return unsub;
+    }
+  }, []);
+
+  const handleOpenLoginWindow = async () => {
+    if (window.fluxoAPI?.openYouTubeLoginWindow) {
+      try {
+        showStatus('Opening secure Google / YouTube sign-in window...');
+        await window.fluxoAPI.openYouTubeLoginWindow();
+      } catch (err) {
+        console.warn('Failed to open login window:', err);
+      }
+    }
+  };
+
+  const handleResetAuthAndRetry = async () => {
+    if (window.fluxoAPI?.clearYouTubeLoginRejection) {
+      try {
+        await window.fluxoAPI.clearYouTubeLoginRejection();
+        showStatus('Cleared rejection markers. Reloading fresh sign-in...');
+      } catch {}
+    }
+    handleQuickNavigate(
+      'https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com'
+    );
+  };
 
   const checkLoginStatus = async () => {
     if (typeof window !== 'undefined' && window.fluxoAPI?.getYouTubeLoginStatus) {
@@ -318,7 +373,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
       );
 
       onTrackExtracted?.(meta);
-      refreshCacheStats();
+      await refreshDownloadedList();
       showStatus(`Extracted & ready: "${meta.title}"`);
       return meta;
     } catch (err) {
@@ -380,14 +435,94 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
   };
 
   const handleClearCache = async () => {
-    if (window.fluxoAPI) {
+    if (window.fluxoAPI?.clearYouTubeCache) {
       try {
         const res = await window.fluxoAPI.clearYouTubeCache();
+        setDownloadedList([]);
+        setExtractedTracks(new Map());
         refreshCacheStats();
         showStatus(`Cleared YouTube cache: freed ${(res.freedBytes / (1024 * 1024)).toFixed(1)} MB`);
       } catch (err) {
         showStatus(`Failed to clear cache: ${err instanceof Error ? err.message : String(err)}`);
       }
+    }
+  };
+
+  const handleDeleteDownloadedTrack = async (track: TrackMetadata) => {
+    if (window.fluxoAPI?.deleteLibraryTrack) {
+      try {
+        await window.fluxoAPI.deleteLibraryTrack(track.id);
+        setDownloadedList((prev) => prev.filter((t) => t.id !== track.id));
+        setExtractedTracks((prev) => {
+          const next = new Map(prev);
+          const vId = track.id.replace(/^yt-/, '');
+          next.delete(vId);
+          next.delete(track.id);
+          return next;
+        });
+        refreshCacheStats();
+        showStatus(`Deleted "${track.title}" from downloaded library`);
+      } catch (err) {
+        showStatus(`Failed to delete track: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  };
+
+  const handleDirectDownload = async () => {
+    const raw = directDownloadUrl.trim() || query.trim();
+    if (!raw) {
+      showStatus('Please paste a YouTube song or playlist URL.');
+      return;
+    }
+
+    // Check if playlist
+    const listMatch = raw.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+    if (listMatch && listMatch[1]) {
+      setIsDirectDownloading(true);
+      showStatus('Fetching playlist metadata...');
+      try {
+        if (window.fluxoAPI?.fetchPlaylistInfo) {
+          const playlist = await window.fluxoAPI.fetchPlaylistInfo(raw);
+          if (playlist) {
+            setDetectedPlaylist(playlist);
+            setShowPlaylistDrawer(true);
+            await handleDownloadPlaylist(playlist.id);
+            setDirectDownloadUrl('');
+          }
+        }
+      } catch (err) {
+        showStatus(`Playlist download failed: ${err instanceof Error ? err.message : String(err)}`);
+      } finally {
+        setIsDirectDownloading(false);
+      }
+      return;
+    }
+
+    // Single video URL or ID
+    const match = raw.match(/(?:v=|\/embed\/|youtu\.be\/|\/v\/|^)([a-zA-Z0-9_-]{11})/);
+    const videoId = match ? match[1] : raw;
+
+    setIsDirectDownloading(true);
+    showStatus(`Downloading song "${videoId}"...`);
+    try {
+      const item: SearchResultItem = {
+        id: videoId,
+        sourceType: 'youtube',
+        title: `YouTube Audio (${videoId})`,
+        artist: 'YouTube Stream',
+        duration: 180,
+        url: `https://www.youtube.com/watch?v=${videoId}`
+      };
+      const track = await handleExtractAudio(item);
+      if (track) {
+        setDirectDownloadUrl('');
+        showStatus(`✓ Downloaded "${track.title}" to library!`);
+        await refreshDownloadedList();
+      }
+    } catch (err) {
+      showStatus(`Download failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setIsDirectDownloading(false);
     }
   };
 
@@ -477,8 +612,8 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
             position: 'absolute',
             top: '8px',
             right: '24px',
-            backgroundColor: '#0F172A',
-            border: '1px solid #3B82F6',
+            backgroundColor: 'var(--bg-elevated)',
+            border: '1px solid var(--accent-cyan)',
             borderRadius: '8px',
             padding: '10px 16px',
             fontSize: '12px',
@@ -491,7 +626,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
             gap: '8px'
           }}
         >
-          <Sparkles size={14} color="#3B82F6" />
+          <Zap size={14} color="var(--accent-cyan)" />
           {statusMessage}
         </div>
       )}
@@ -592,7 +727,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
 
         {activeTab === 'search' ? (
           /* Search / URL Input Box */
-          <div style={{ display: 'flex', gap: '10px', maxWidth: '720px', marginTop: '6px' }}>
+          <div style={{ display: 'flex', gap: '10px', maxWidth: '780px', marginTop: '6px' }}>
             <div
               style={{
                 display: 'flex',
@@ -611,7 +746,15 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
                 placeholder="Paste YouTube video/playlist URL or search by track title, artist..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    if (query.includes('youtube.com') || query.includes('youtu.be')) {
+                      handleDirectDownload();
+                    } else {
+                      handleSearch();
+                    }
+                  }
+                }}
                 style={{
                   background: 'transparent',
                   border: 'none',
@@ -622,6 +765,18 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
                   width: '100%'
                 }}
               />
+              {query && (
+                <button
+                  onClick={() => {
+                    setQuery('');
+                    setSearchResults([]);
+                  }}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '2px' }}
+                  title="Clear input"
+                >
+                  <X size={14} />
+                </button>
+              )}
             </div>
 
             <Button
@@ -631,6 +786,15 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
               leftIcon={isSearching ? <Zap size={14} className="pulse-beat" /> : <Search size={14} />}
             >
               {isSearching ? 'Searching...' : 'Search'}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={handleDirectDownload}
+              disabled={isDirectDownloading || !query.trim()}
+              leftIcon={<Download size={14} />}
+              title="Download song or playlist directly from URL"
+            >
+              {isDirectDownloading ? 'Downloading...' : 'Download URL'}
             </Button>
           </div>
         ) : (
@@ -792,29 +956,46 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
                   </button>
                 </div>
               ) : (
-                <button
-                  onClick={() =>
-                    handleQuickNavigate(
-                      'https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com'
-                    )
-                  }
-                  style={{
-                    background: 'rgba(59, 130, 246, 0.15)',
-                    border: '1px solid rgba(59, 130, 246, 0.4)',
-                    borderRadius: '6px',
-                    padding: '5px 12px',
-                    fontSize: '11px',
-                    color: '#93C5FD',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '5px'
-                  }}
-                  title="Sign in to your Google / YouTube account. Your session is remembered permanently across app restarts."
-                >
-                  <User size={12} /> Sign In
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <button
+                    onClick={handleOpenLoginWindow}
+                    style={{
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--border-default)',
+                      borderRadius: 'var(--radius-sm)',
+                      padding: '5px 12px',
+                      fontSize: '11px',
+                      color: 'var(--text-primary)',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      transition: 'border-color 0.15s ease'
+                    }}
+                    title="Sign in securely to your Google / YouTube account in a dedicated window. Session is remembered permanently."
+                  >
+                    <Lock size={11} /> Sign In
+                  </button>
+                  <button
+                    onClick={handleResetAuthAndRetry}
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid var(--border-glass)',
+                      borderRadius: '6px',
+                      padding: '5px 8px',
+                      fontSize: '11px',
+                      color: 'var(--text-muted)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px'
+                    }}
+                    title="Clear login cache & reload fresh sign-in"
+                  >
+                    <RotateCcw size={10} />
+                  </button>
+                </div>
               )}
             </div>
           </div>
@@ -826,10 +1007,10 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
         <div
           style={{
             padding: '12px 18px',
-            background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.95), rgba(15, 23, 42, 0.95))',
-            border: '1px solid #6366F1',
-            borderRadius: '10px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-default)',
+            borderRadius: 'var(--radius-md)',
+            boxShadow: 'var(--shadow-md)',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px'
@@ -837,12 +1018,12 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Disc size={18} color="var(--accent-cyan)" className="pulse-beat" />
+              <Disc size={18} color="var(--accent-cyan)" />
               <div>
-                <span style={{ fontSize: '13px', fontWeight: 700, color: '#FFF' }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
                   Downloading: {activeDownload.playlistTitle}
                 </span>
-                <span style={{ fontSize: '11px', color: '#A5B4FC', marginLeft: '8px' }}>
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginLeft: '8px' }}>
                   (Track {activeDownload.currentTrackIndex} of {activeDownload.totalTracks})
                 </span>
               </div>
@@ -861,9 +1042,9 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
 
           <div
             style={{
-              height: '6px',
-              backgroundColor: 'rgba(255, 255, 255, 0.1)',
-              borderRadius: '3px',
+              height: '4px',
+              backgroundColor: 'var(--bg-primary)',
+              borderRadius: '2px',
               overflow: 'hidden'
             }}
           >
@@ -871,8 +1052,8 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
               style={{
                 height: '100%',
                 width: `${Math.round(activeDownload.overallProgress * 100)}%`,
-                background: 'linear-gradient(90deg, #6366F1, var(--accent-cyan))',
-                transition: 'width 0.3s ease'
+                background: 'var(--accent-cyan)',
+                transition: 'width 0.2s ease'
               }}
             />
           </div>
@@ -901,8 +1082,8 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
           {detectedPlaylist && (
             <div
               style={{
-                backgroundColor: '#1E1B4B',
-                borderBottom: '1px solid #8B5CF6',
+                backgroundColor: 'var(--bg-elevated)',
+                borderBottom: '1px solid var(--border-default)',
                 padding: '12px 18px',
                 display: 'flex',
                 alignItems: 'center',
@@ -915,34 +1096,35 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
                   style={{
                     width: '36px',
                     height: '36px',
-                    borderRadius: '8px',
-                    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: 'var(--bg-surface)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    border: '1px solid rgba(139, 92, 246, 0.4)'
+                    border: '1px solid var(--border-default)'
                   }}
                 >
-                  <Disc size={20} color="#A78BFA" />
+                  <Disc size={18} color="var(--accent-cyan)" />
                 </div>
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#FFF', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>{detectedPlaylist.title}</span>
                     <span
                       style={{
                         fontSize: '10px',
                         fontWeight: 700,
-                        backgroundColor: '#4338CA',
-                        color: '#C7D2FE',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--text-secondary)',
+                        border: '1px solid var(--border-default)',
                         padding: '1px 6px',
-                        borderRadius: '4px',
+                        borderRadius: 'var(--radius-xs)',
                         textTransform: 'uppercase'
                       }}
                     >
                       {detectedPlaylist.trackCount} Tracks
                     </span>
                   </div>
-                  <div style={{ fontSize: '11px', color: '#C7D2FE' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                     Curated by {detectedPlaylist.author || 'YouTube'} • Ready for library import
                   </div>
                 </div>
@@ -1019,8 +1201,8 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
           {detectedVideoId && (
             <div
               style={{
-                backgroundColor: '#1E1B4B',
-                borderBottom: '1px solid #6366F1',
+                backgroundColor: 'var(--bg-elevated)',
+                borderBottom: '1px solid var(--border-default)',
                 padding: '10px 18px',
                 display: 'flex',
                 alignItems: 'center',
@@ -1031,10 +1213,10 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Youtube size={20} color="#EF4444" />
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#FFF' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
                     {detectedVideoTitle || `YouTube Video (${detectedVideoId})`}
                   </div>
-                  <div style={{ fontSize: '11px', color: '#A5B4FC' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                     Click to extract full quality audio and load directly onto a deck
                   </div>
                 </div>
@@ -1070,14 +1252,51 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
             </div>
           )}
 
-          {/* Electron webview tag with persistent partition and modern Chrome user agent */}
+          {/* Active rejected security banner if Google blocked inline webview */}
+          {(browserUrl.includes('signin/rejected') || browserInputUrl.includes('signin/rejected')) && (
+            <div
+              style={{
+                backgroundColor: 'rgba(239, 68, 68, 0.14)',
+                border: '1px solid rgba(239, 68, 68, 0.4)',
+                borderRadius: '8px',
+                padding: '12px 16px',
+                marginBottom: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#FCA5A5', fontSize: '12px' }}>
+                <ShieldAlert size={18} color="#EF4444" style={{ flexShrink: 0 }} />
+                <span>
+                  <strong>Google Security Prompt:</strong> Google blocks webview sign-ins. Click <strong>Open Sign-In Window</strong> to authenticate securely in our dedicated window.
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                <Button variant="primary" size="sm" onClick={handleOpenLoginWindow} leftIcon={<Lock size={12} />}>
+                  Open Sign-In Window
+                </Button>
+                <Button variant="secondary" size="sm" onClick={handleResetAuthAndRetry} leftIcon={<RotateCcw size={12} />}>
+                  Reset & Retry
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Electron webview tag with persistent partition and modern dynamic User Agent */}
           {typeof window !== 'undefined' && (window as any).fluxoAPI ? (
             // @ts-ignore
             <webview
               ref={webviewRef}
               src={browserUrl}
               partition="persist:youtube_session"
-              useragent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+              useragent={
+                browserUrl.includes('accounts.google.com') || browserInputUrl.includes('accounts.google.com')
+                  ? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'
+                  : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+              }
               style={{
                 flex: 1,
                 width: '100%',
@@ -1101,8 +1320,8 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
             />
           )}
         </div>
-      ) : (
-        /* Search Results / Stream Extraction Table */
+      ) : searchResults.length > 0 ? (
+        /* Search Results View */
         <div
           className="glass-panel"
           style={{
@@ -1123,8 +1342,26 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
               marginBottom: '14px'
             }}
           >
-            <div className="section-title">
-              {searchResults.length > 0 ? `Search Results (${searchResults.length})` : 'Popular Crossover Streams'}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div className="section-title">Search Results ({searchResults.length})</div>
+              <button
+                onClick={() => setSearchResults([])}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-xs)',
+                  color: 'var(--text-secondary)',
+                  padding: '2px 8px',
+                  fontSize: '11px',
+                  cursor: 'pointer'
+                }}
+                title="Return to Downloaded Songs"
+              >
+                <X size={12} /> Back to Downloaded
+              </button>
             </div>
             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
               Real-time high bitrate audio extraction via bundled yt-dlp + FFmpeg
@@ -1137,9 +1374,9 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
               style={{
                 marginBottom: '16px',
                 padding: '16px',
-                borderRadius: '10px',
-                border: '1px solid #8B5CF6',
-                background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.7), rgba(15, 23, 42, 0.8))',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border-default)',
+                background: 'var(--bg-surface)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px'
@@ -1149,37 +1386,39 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                   <div
                     style={{
-                      width: '46px',
-                      height: '46px',
-                      borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
+                      width: '44px',
+                      height: '44px',
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--border-default)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      boxShadow: '0 4px 12px rgba(99, 102, 241, 0.4)'
+                      boxShadow: 'var(--shadow-sm)'
                     }}
                   >
-                    <Disc size={24} color="#FFF" />
+                    <Disc size={22} color="var(--accent-cyan)" />
                   </div>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '14px', fontWeight: 700, color: '#FFF' }}>
+                      <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>
                         {detectedPlaylist.title}
                       </span>
                       <span
                         style={{
                           fontSize: '11px',
-                          backgroundColor: '#4338CA',
-                          color: '#EEF2FF',
+                          backgroundColor: 'var(--bg-elevated)',
+                          color: 'var(--text-secondary)',
+                          border: '1px solid var(--border-default)',
                           padding: '2px 8px',
-                          borderRadius: '4px',
-                          fontWeight: 700
+                          borderRadius: 'var(--radius-xs)',
+                          fontWeight: 600
                         }}
                       >
                         {detectedPlaylist.trackCount} Tracks
                       </span>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#A5B4FC' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                       Album / Playlist by {detectedPlaylist.author || 'YouTube'}
                     </div>
                   </div>
@@ -1258,13 +1497,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
           )}
 
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px', overflowY: 'auto' }}>
-            {(searchResults.length > 0 ? searchResults : [
-              { id: 'dQw4w9WgXcQ', sourceType: 'youtube' as const, title: 'Never Gonna Give You Up', artist: 'Rick Astley', duration: 212, bpm: 113.0, key: '9B' },
-              { id: 'kJQP7kiw5Fk', sourceType: 'youtube' as const, title: 'Despacito (Latin Crossover)', artist: 'Luis Fonsi ft. Daddy Yankee', duration: 228, bpm: 89.0, key: '11B' },
-              { id: 'fJ9rUzIMcZQ', sourceType: 'youtube' as const, title: 'Bohemian Rhapsody', artist: 'Queen', duration: 355, bpm: 144.0, key: '6A' },
-              { id: 'L_LUpnjgPso', sourceType: 'youtube' as const, title: 'Midnight City (Festival Edit)', artist: 'M83', duration: 243, bpm: 105.0, key: '11B' },
-              { id: 'kXYiU_JCYtU', sourceType: 'youtube' as const, title: 'Numb / Encore (Mashup)', artist: 'Linkin Park & Jay-Z', duration: 205, bpm: 107.0, key: '8A' }
-            ]).map((item) => {
+            {searchResults.map((item) => {
               const isExtractingThis = extractingId === item.id;
               const isCached =
                 item.isExtracted ||
@@ -1421,6 +1654,303 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
                 </div>
               );
             })}
+          </div>
+        </div>
+      ) : (
+        /* DOWNLOAD SONGS SECTION (Replaces mock crossover streams) */
+        <div
+          className="glass-panel"
+          style={{
+            flex: 1,
+            padding: '18px',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            borderRadius: '12px',
+            border: '1px solid var(--border-glass)'
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '16px',
+              paddingBottom: '12px',
+              borderBottom: '1px solid var(--border-subtle)'
+            }}
+          >
+            <div>
+              <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <HardDrive size={15} color="var(--accent-cyan)" />
+                <span>Downloaded Songs ({downloadedList.length})</span>
+              </div>
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                Local offline library extracted at high-bitrate • Instant deck loading, beatmatching, and stem isolation
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              {downloadedList.length > 0 && (
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontFamily: 'var(--font-mono)',
+                    color: 'var(--text-secondary)',
+                    backgroundColor: 'var(--bg-elevated)',
+                    padding: '3px 8px',
+                    borderRadius: 'var(--radius-xs)',
+                    border: '1px solid var(--border-default)'
+                  }}
+                >
+                  {cacheStats.formattedSize}
+                </span>
+              )}
+              {downloadedList.length > 0 && (
+                <button
+                  onClick={handleClearCache}
+                  style={{
+                    background: 'transparent',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    borderRadius: 'var(--radius-xs)',
+                    color: '#F87171',
+                    fontSize: '11px',
+                    padding: '3px 8px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}
+                  title="Purge all downloaded songs from disk"
+                >
+                  <Trash2 size={12} />
+                  <span>Purge Cache</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Quick Filter if many tracks */}
+          {downloadedList.length > 3 && (
+            <div style={{ marginBottom: '12px' }}>
+              <input
+                type="text"
+                placeholder="Filter downloaded songs by title or artist..."
+                value={downloadFilter}
+                onChange={(e) => setDownloadFilter(e.target.value)}
+                style={{
+                  width: '100%',
+                  maxWidth: '360px',
+                  backgroundColor: 'rgba(0, 0, 0, 0.4)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-xs)',
+                  padding: '6px 10px',
+                  fontSize: '12px',
+                  color: 'var(--text-primary)',
+                  outline: 'none'
+                }}
+              />
+            </div>
+          )}
+
+          {/* Downloaded Songs List OR Empty State */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px', overflowY: 'auto' }}>
+            {downloadedList.length > 0 ? (
+              downloadedList
+                .filter((t) => {
+                  if (!downloadFilter.trim()) return true;
+                  const term = downloadFilter.toLowerCase();
+                  return (
+                    t.title.toLowerCase().includes(term) ||
+                    t.artist.toLowerCase().includes(term) ||
+                    (t.album && t.album.toLowerCase().includes(term))
+                  );
+                })
+                .map((track) => {
+                  return (
+                    <div
+                      key={track.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '12px 16px',
+                        borderRadius: '8px',
+                        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                        border: '1px solid rgba(34, 197, 94, 0.25)',
+                        transition: 'background-color 0.15s ease'
+                      }}
+                      data-testid={`downloaded-track-${track.id}`}
+                    >
+                      {/* Left info block */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                        <div
+                          style={{
+                            width: '42px',
+                            height: '38px',
+                            borderRadius: '6px',
+                            backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                            border: '1px solid rgba(56, 189, 248, 0.3)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: 'var(--accent-cyan)'
+                          }}
+                        >
+                          <Music size={18} />
+                        </div>
+
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-primary)' }}>
+                              {track.title}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: 600,
+                                color: '#22C55E',
+                                backgroundColor: 'rgba(34, 197, 94, 0.12)',
+                                border: '1px solid rgba(34, 197, 94, 0.3)',
+                                padding: '2px 8px',
+                                borderRadius: '4px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px'
+                              }}
+                            >
+                              <CheckCircle2 size={11} /> Downloaded
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                            {track.artist} • {formatTime(track.duration)} • {track.format.toUpperCase()}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right controls */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        {track.camelotCode && <KeyBadge camelot={track.camelotCode} />}
+                        {track.bpm && <BpmBadge bpm={track.bpm} />}
+
+                        {/* Play button */}
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => onPlayTrack?.(track)}
+                          leftIcon={<Play size={12} fill="currentColor" />}
+                        >
+                          Play
+                        </Button>
+
+                        {/* Add to Queue */}
+                        <button
+                          onClick={() => {
+                            onAddToQueue?.(track);
+                            showStatus(`Added "${track.title}" to play queue`);
+                          }}
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.04)',
+                            border: '1px solid rgba(255, 255, 255, 0.08)',
+                            borderRadius: '6px',
+                            color: 'var(--text-secondary)',
+                            padding: '6px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                          title="Add to Play Queue"
+                          aria-label="Add to Queue"
+                        >
+                          <ListPlus size={14} />
+                        </button>
+
+                        {/* Load Deck Buttons */}
+                        <Button
+                          variant="deck-a"
+                          size="sm"
+                          onClick={() => {
+                            onLoadToDeck?.('A', track);
+                            showStatus(`Loaded "${track.title}" onto Deck A`);
+                          }}
+                        >
+                          Deck A
+                        </Button>
+                        <Button
+                          variant="deck-b"
+                          size="sm"
+                          onClick={() => {
+                            onLoadToDeck?.('B', track);
+                            showStatus(`Loaded "${track.title}" onto Deck B`);
+                          }}
+                        >
+                          Deck B
+                        </Button>
+
+                        {/* Delete Track */}
+                        <button
+                          onClick={() => handleDeleteDownloadedTrack(track)}
+                          style={{
+                            background: 'transparent',
+                            border: 'none',
+                            color: 'var(--text-muted)',
+                            padding: '6px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                          title="Delete from downloaded library"
+                          onMouseEnter={(e) => (e.currentTarget.style.color = '#EF4444')}
+                          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+            ) : (
+              /* EMPTY STATE */
+              <div
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '48px 20px',
+                  textAlign: 'center',
+                  gap: '14px'
+                }}
+              >
+                <div
+                  style={{
+                    width: '64px',
+                    height: '64px',
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--bg-elevated)',
+                    border: '1px solid var(--border-default)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'var(--accent-cyan)'
+                  }}
+                >
+                  <Download size={28} />
+                </div>
+                <div>
+                  <h4 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
+                    No Downloaded Songs Yet
+                  </h4>
+                  <p style={{ fontSize: '12px', color: 'var(--text-secondary)', maxWidth: '440px', lineHeight: '1.5' }}>
+                    Search YouTube above or paste a video/playlist URL to download songs directly for offline mixing and instant deck loading.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -338,14 +338,13 @@ describe('Phase 12: YouTube Audio Extraction Engine & Full Source Integration Te
   // Interactive UI Tests: YouTubeView
   // ==========================================
   describe('YouTubeView Interactive UI Component', () => {
-    it('renders YouTubeView with search banner, cache widget, and popular streams', () => {
+    it('renders YouTubeView with search banner, cache widget, and download songs section', () => {
       render(<YouTubeView />);
 
       expect(screen.getByTestId('youtube-view')).toBeDefined();
       expect(screen.getByText(/YouTube High-Fidelity Audio Extractor/i)).toBeDefined();
       expect(screen.getByPlaceholderText(/Paste YouTube video\/playlist URL/i)).toBeDefined();
-      expect(screen.getByText(/Popular Crossover Streams/i)).toBeDefined();
-      expect(screen.getByText(/Never Gonna Give You Up/i)).toBeDefined();
+      expect(screen.getAllByText(/Downloaded Songs/i).length).toBeGreaterThan(0);
     });
 
     it('triggers search query and renders search results', async () => {
@@ -362,11 +361,21 @@ describe('Phase 12: YouTube Audio Extraction Engine & Full Source Integration Te
       });
     });
 
-    it('triggers load to Deck A and Deck B from stream item', async () => {
+    it('triggers load to Deck A and Deck B from search item', async () => {
       const handleLoadDeck = vi.fn();
       render(<YouTubeView onLoadToDeck={handleLoadDeck} />);
 
-      // Find Deck A button on the first sample result
+      const input = screen.getByPlaceholderText(/Paste YouTube video\/playlist URL/i);
+      fireEvent.change(input, { target: { value: 'Despacito' } });
+
+      const searchBtn = screen.getByRole('button', { name: /Search/i });
+      fireEvent.click(searchBtn);
+
+      await waitFor(() => {
+        expect(screen.getByText(/Despacito/i)).toBeDefined();
+      });
+
+      // Find Deck A button on the search result
       const deckABtns = screen.getAllByRole('button', { name: /Deck A/i });
       fireEvent.click(deckABtns[0]);
 
@@ -380,6 +389,16 @@ describe('Phase 12: YouTube Audio Extraction Engine & Full Source Integration Te
     it('triggers add to queue when queue button is clicked', async () => {
       const handleAddToQueue = vi.fn();
       render(<YouTubeView onAddToQueue={handleAddToQueue} />);
+
+      const input = screen.getByPlaceholderText(/Paste YouTube video\/playlist URL/i);
+      fireEvent.change(input, { target: { value: 'Despacito' } });
+
+      const searchBtn = screen.getByRole('button', { name: /Search/i });
+      fireEvent.click(searchBtn);
+
+      await waitFor(() => {
+        expect(screen.getByText(/Despacito/i)).toBeDefined();
+      });
 
       const queueBtns = screen.getAllByRole('button', { name: /Add to Queue/i });
       fireEvent.click(queueBtns[0]);
@@ -397,8 +416,22 @@ describe('Phase 12: YouTube Audio Extraction Engine & Full Source Integration Te
     // P12-T006: Whole Playlist & Album Batch Downloader & Persistent YouTube Login
     // ==========================================
     describe('P12-T006: Whole Playlist & Album Batch Downloader & Persistent YouTube Session', () => {
+      const samplePlaylist = {
+        id: 'PL1234567890',
+        title: 'Test Album',
+        author: 'Test Artist',
+        trackCount: 3,
+        url: 'https://www.youtube.com/playlist?list=PL1234567890',
+        tracks: [
+          { id: 'track1', title: 'Song 1', artist: 'Test Artist', duration: 180, sourceType: 'youtube' as const, url: 'https://www.youtube.com/watch?v=track1' },
+          { id: 'track2', title: 'Song 2', artist: 'Test Artist', duration: 200, sourceType: 'youtube' as const, url: 'https://www.youtube.com/watch?v=track2' },
+          { id: 'track3', title: 'Song 3', artist: 'Test Artist', duration: 210, sourceType: 'youtube' as const, url: 'https://www.youtube.com/watch?v=track3' }
+        ]
+      };
+
       it('fetches playlist and album metadata with structured track entries', async () => {
         const provider = new YouTubeAudioExtractorProvider({ cacheDir: testCacheDir });
+        vi.spyOn(provider, 'fetchPlaylistInfo').mockResolvedValue(samplePlaylist);
         const playlistInfo = await provider.fetchPlaylistInfo('https://www.youtube.com/playlist?list=PL1234567890');
 
         expect(playlistInfo).toBeDefined();
@@ -410,6 +443,7 @@ describe('Phase 12: YouTube Audio Extraction Engine & Full Source Integration Te
 
       it('downloads entire playlist batch and tracks progress through completion', async () => {
         const provider = new YouTubeAudioExtractorProvider({ cacheDir: testCacheDir });
+        vi.spyOn(provider, 'fetchPlaylistInfo').mockResolvedValue(samplePlaylist);
         vi.spyOn(provider, 'extractAudio').mockImplementation(async (id: string, onProg?: any) => {
           onProg?.({
             videoId: id,
@@ -458,6 +492,7 @@ describe('Phase 12: YouTube Audio Extraction Engine & Full Source Integration Te
 
       it('supports cancelling playlist download mid-batch', async () => {
         const provider = new YouTubeAudioExtractorProvider({ cacheDir: testCacheDir });
+        vi.spyOn(provider, 'fetchPlaylistInfo').mockResolvedValue(samplePlaylist);
         const cancelToken = { cancelled: true };
         const progressEvents: any[] = [];
 

@@ -223,6 +223,9 @@ export interface FluxoAPI {
   onPlaylistDownloadProgress?: (callback: (progress: PlaylistDownloadProgress) => void) => () => void;
   getYouTubeLoginStatus: () => Promise<{ isLoggedIn: boolean; email?: string }>;
   logoutYouTube: () => Promise<{ success: boolean }>;
+  openYouTubeLoginWindow?: () => Promise<{ success: boolean }>;
+  clearYouTubeLoginRejection?: () => Promise<{ success: boolean }>;
+  onYouTubeLoginStatusChanged?: (callback: (status: { isLoggedIn: boolean }) => void) => () => void;
 }
 
 export interface PlaylistMetadata {
