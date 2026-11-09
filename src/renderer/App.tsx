@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { Sidebar, AppView, ENABLE_MIX_CREATOR } from './components/Sidebar';
-import { NowPlayingBar } from './components/NowPlayingBar';
+import { Modal } from './components/Modal';
+import { Button } from './components/Button';
 import { LibraryView } from './views/LibraryView';
 import { PartyModeView } from './views/PartyModeView';
 import { StudioView } from './views/StudioView';
@@ -244,6 +245,78 @@ export default function App() {
     };
   }, [isTransitioning]);
 
+  // Tab switching & independent playback safety
+  const [pendingViewChange, setPendingViewChange] = useState<AppView | null>(null);
+  const [isSwitchConfirmOpen, setIsSwitchConfirmOpen] = useState(false);
+
+  const viewNames: Record<AppView, string> = {
+    library: 'Music Library',
+    youtube: 'YouTube & Online Music',
+    autopilot: 'Fluxo Autopilot',
+    studio: 'DJ Studio',
+    party: 'Party Mode',
+    beginner: 'Beginner Player',
+    creator: 'Mix Creator',
+    settings: 'Settings'
+  };
+
+  const isAudioPlaying = (): boolean => {
+    if (deckAState.isPlaying || deckBState.isPlaying) return true;
+    const engine = audioEngineRef.current;
+    if (engine) {
+      if (engine.deckA?.isPlaying || engine.deckB?.isPlaying) return true;
+    }
+    try {
+      const ap = AutopilotEngine.getInstance();
+      const apState = ap.getState();
+      if (apState === 'playing' || apState === 'transitioning') return true;
+    } catch {}
+    return false;
+  };
+
+  const stopAllPlayback = () => {
+    const engine = audioEngineRef.current;
+    if (engine) {
+      try {
+        engine.deckA.pause();
+      } catch {}
+      try {
+        engine.deckB.pause();
+      } catch {}
+    }
+    try {
+      AutopilotEngine.getInstance().stopSession(true);
+    } catch {}
+    setDeckAState((prev) => ({ ...prev, isPlaying: false }));
+    setDeckBState((prev) => ({ ...prev, isPlaying: false }));
+    setIsTransitioning(false);
+  };
+
+  const handleRequestViewChange = (targetView: AppView) => {
+    if (targetView === activeView) return;
+    if (isAudioPlaying()) {
+      setPendingViewChange(targetView);
+      setIsSwitchConfirmOpen(true);
+    } else {
+      stopAllPlayback();
+      setActiveView(targetView);
+    }
+  };
+
+  const handleConfirmSwitch = () => {
+    stopAllPlayback();
+    if (pendingViewChange) {
+      setActiveView(pendingViewChange);
+    }
+    setIsSwitchConfirmOpen(false);
+    setPendingViewChange(null);
+  };
+
+  const handleCancelSwitch = () => {
+    setIsSwitchConfirmOpen(false);
+    setPendingViewChange(null);
+  };
+
   const handlePlayPause = () => {
     const engine = audioEngineRef.current;
     if (!engine) return;
@@ -256,15 +329,6 @@ export default function App() {
     } else {
       activeDeck.play();
     }
-    syncDeckStates();
-  };
-
-  const handleSeek = (time: number) => {
-    const engine = audioEngineRef.current;
-    if (!engine) return;
-
-    const activeDeck = activeDeckId === 'A' ? engine.deckA : engine.deckB;
-    activeDeck.seek(time);
     syncDeckStates();
   };
 
@@ -571,12 +635,15 @@ export default function App() {
 
       {/* Main App Frame: Sidebar + Dynamic Workspace */}
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden', position: 'relative' }}>
-        <Sidebar activeView={activeView} onViewChange={setActiveView} />
+        <Sidebar activeView={activeView} onViewChange={handleRequestViewChange} />
 
         {/* Scrollable View Container */}
         <main style={{ flex: 1, padding: '24px 32px', overflowY: 'auto' }}>
           <div style={{ height: '100%', maxWidth: '1440px', margin: '0 auto' }}>
-            <ErrorBoundary fallbackView={() => setActiveView('library')}>
+            <ErrorBoundary fallbackView={() => {
+              stopAllPlayback();
+              setActiveView('library');
+            }}>
             {activeView === 'library' && (
               <LibraryView
                 tracks={tracks}
@@ -777,18 +844,93 @@ export default function App() {
         </main>
       </div>
 
-      {/* Docked Persistent Now Playing Bar with Real-Time Audio Timecode */}
-      <NowPlayingBar
-        currentTrack={currentTrack}
-        deckA={deckAState}
-        deckB={deckBState}
-        activeDeckId={activeDeckId}
-        onPlayPause={handlePlayPause}
-        onSeek={handleSeek}
-        onVolumeChange={handleVolumeChange}
-        onTriggerTransition={handleTriggerTransition}
-        isTransitioning={isTransitioning}
-      />
+      {/* Tab Switching Playback Confirmation Modal */}
+      <Modal
+        isOpen={isSwitchConfirmOpen}
+        onClose={handleCancelSwitch}
+        title="Playback Active"
+        maxWidth={460}
+      >
+        <div
+          data-testid="tab-switch-confirm-modal"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+            padding: '4px 0'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '8px',
+                backgroundColor: 'rgba(249, 115, 22, 0.12)',
+                border: '1px solid rgba(249, 115, 22, 0.3)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <AlertTriangle size={20} color="var(--deck-cue, #F97316)" />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  color: 'var(--text-primary)',
+                  marginBottom: '6px'
+                }}
+              >
+                Exit {viewNames[activeView]} & Stop Playback?
+              </div>
+              <div
+                style={{
+                  fontSize: '12px',
+                  color: 'var(--text-secondary)',
+                  lineHeight: '1.5'
+                }}
+              >
+                A track is currently playing in <strong style={{ color: 'var(--text-primary)' }}>{viewNames[activeView]}</strong>. Each DJ and playback mode has its own independent player. Switching to <strong style={{ color: 'var(--accent-cyan)' }}>{pendingViewChange ? viewNames[pendingViewChange] : 'another tab'}</strong> will stop current playback.
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: '10px',
+              paddingTop: '14px',
+              borderTop: '1px solid var(--border-glass)'
+            }}
+          >
+            <Button
+              variant="ghost"
+              onClick={handleCancelSwitch}
+              data-testid="tab-switch-cancel-btn"
+            >
+              Keep Playing
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleConfirmSwitch}
+              data-testid="tab-switch-confirm-btn"
+              style={{
+                backgroundColor: 'rgba(239, 68, 68, 0.85)',
+                borderColor: '#EF4444',
+                color: '#FFFFFF'
+              }}
+            >
+              Stop & Switch Tab
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Global Keyboard Shortcuts Cheatsheet Modal */}
       <KeyboardShortcutsModal
@@ -802,7 +944,7 @@ export default function App() {
           data-testid="error-toast"
           style={{
             position: 'fixed',
-            bottom: '90px',
+            bottom: '24px',
             right: '24px',
             backgroundColor: 'rgba(26, 12, 16, 0.95)',
             border: '1px solid #EF4444',

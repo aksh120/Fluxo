@@ -218,4 +218,56 @@ describe('Phase 2 Desktop Layout & Navigation Tests', () => {
     fireEvent.click(settingsNav);
     expect(screen.getByText(/preferences & audio configuration/i)).toBeDefined();
   }, 30000);
+
+  it('shows confirmation popup when trying to exit a tab while music is actively playing and stops playback upon confirmation', async () => {
+    render(<App />);
+
+    // Switch to Beginner Player first
+    const beginnerNav = screen.getByRole('button', { name: /beginner player/i });
+    fireEvent.click(beginnerNav);
+    expect(screen.getByText(/MIX VIBE:/i)).toBeDefined();
+
+    // Load track and start playback on Deck A
+    const engine = (window as any).__fluxoAudioEngine;
+    if (engine) {
+      const buffer = engine.decoder.createTestBuffer(180, 0, 44100);
+      engine.deckA.loadTrack(buffer, {
+        id: 'trk-active',
+        title: 'Active Dance Track',
+        artist: 'DJ Live',
+        duration: 180,
+        bpm: 128
+      });
+      engine.deckA.play(0);
+    }
+
+    // Try navigating to DJ Studio while playback is active
+    const studioNav = screen.getByRole('button', { name: /dj studio/i });
+    fireEvent.click(studioNav);
+
+    // Confirmation modal MUST appear
+    expect(screen.getByTestId('tab-switch-confirm-modal')).toBeDefined();
+    expect(screen.getByText(/Exit Beginner Player & Stop Playback\?/i)).toBeDefined();
+
+    // User chooses to stay: "Keep Playing"
+    const cancelBtn = screen.getByTestId('tab-switch-cancel-btn');
+    fireEvent.click(cancelBtn);
+
+    // Modal closes and user remains on Beginner Player
+    expect(screen.queryByTestId('tab-switch-confirm-modal')).toBeNull();
+    expect(screen.getByText(/MIX VIBE:/i)).toBeDefined();
+
+    // Try navigating again to DJ Studio
+    fireEvent.click(studioNav);
+    expect(screen.getByTestId('tab-switch-confirm-modal')).toBeDefined();
+
+    // User confirms: "Stop & Switch Tab"
+    const confirmBtn = screen.getByTestId('tab-switch-confirm-btn');
+    fireEvent.click(confirmBtn);
+
+    // Modal closes and view successfully switches to DJ Studio, stopping playback
+    expect(screen.queryByTestId('tab-switch-confirm-modal')).toBeNull();
+    expect(screen.getByText('CROSSFADER')).toBeDefined();
+    expect(engine?.deckA.isPlaying).toBe(false);
+  }, 30000);
 });
