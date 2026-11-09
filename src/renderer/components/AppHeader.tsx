@@ -24,7 +24,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ platformInfo }) => {
         justifyContent: 'space-between',
         height: '42px',
         padding: '0 16px',
-        backgroundColor: '#0B0F19',
+        backgroundColor: 'var(--bg-secondary)',
         borderBottom: '1px solid var(--border-glass)',
         WebkitAppRegion: 'drag',
         userSelect: 'none',
@@ -37,21 +37,21 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ platformInfo }) => {
           style={{
             width: '24px',
             height: '24px',
-            borderRadius: '6px',
-            background: 'var(--gradient-cyan)',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--accent-cyan)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: 'var(--shadow-glow-cyan)'
+            boxShadow: 'var(--shadow-sm)'
           }}
         >
-          <Music size={13} color="#0B0F19" strokeWidth={2.6} />
+          <Music size={13} color="#080809" strokeWidth={2.6} />
         </div>
         <span
           style={{
             fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            fontSize: '15px',
+            fontWeight: 700,
+            fontSize: '14px',
             letterSpacing: '0.04em',
             color: 'var(--text-primary)'
           }}
@@ -68,8 +68,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ platformInfo }) => {
             gap: '6px'
           }}
         >
-          <span>Intelligent Music Crossover</span>
-          <span style={{ color: 'var(--border-glass-hover)' }}>•</span>
+          <span>Dual-Deck DJ Audio Engine</span>
+          <span style={{ color: 'var(--border-default)' }}>•</span>
           <span style={{ color: 'var(--text-secondary)', fontSize: '10px' }}>v1.0.0</span>
         </span>
       </div>

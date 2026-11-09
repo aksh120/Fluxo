@@ -24,47 +24,48 @@ export const Button: React.FC<ButtonProps> = ({
     switch (variant) {
       case 'primary':
         return {
-          background: 'var(--gradient-cyan)',
-          color: '#0B0F19',
-          border: 'none',
-          boxShadow: 'var(--shadow-glow-cyan)',
+          background: 'var(--accent-cyan)',
+          color: '#080809',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
+          boxShadow: 'var(--shadow-sm)',
           fontWeight: 600
         };
       case 'deck-a':
         return {
-          background: 'rgba(0, 242, 254, 0.12)',
+          background: 'var(--deck-a-bg)',
           color: 'var(--deck-a-primary)',
           border: '1px solid var(--deck-a-border)',
-          boxShadow: 'var(--deck-a-glow)',
+          boxShadow: 'var(--shadow-sm)',
           fontWeight: 600
         };
       case 'deck-b':
         return {
-          background: 'rgba(243, 85, 160, 0.12)',
+          background: 'var(--deck-b-bg)',
           color: 'var(--deck-b-primary)',
           border: '1px solid var(--deck-b-border)',
-          boxShadow: 'var(--deck-b-glow)',
+          boxShadow: 'var(--shadow-sm)',
           fontWeight: 600
         };
       case 'danger':
         return {
-          background: 'rgba(244, 63, 94, 0.15)',
+          background: 'rgba(239, 68, 68, 0.12)',
           color: 'var(--accent-rose)',
-          border: '1px solid rgba(244, 63, 94, 0.3)',
+          border: '1px solid rgba(239, 68, 68, 0.3)',
           fontWeight: 500
         };
       case 'ghost':
         return {
           background: 'transparent',
           color: 'var(--text-secondary)',
-          border: 'none'
+          border: '1px solid transparent'
         };
       case 'secondary':
       default:
         return {
-          background: 'var(--glass-card)',
+          background: 'var(--bg-surface)',
           color: 'var(--text-primary)',
-          border: '1px solid var(--border-glass)'
+          border: '1px solid var(--border-default)',
+          boxShadow: 'var(--shadow-sm)'
         };
     }
   };
@@ -73,25 +74,25 @@ export const Button: React.FC<ButtonProps> = ({
     switch (size) {
       case 'sm':
         return {
-          padding: '6px 12px',
+          padding: '5px 10px',
           fontSize: '12px',
           borderRadius: 'var(--radius-sm)',
           gap: '6px'
         };
       case 'lg':
         return {
-          padding: '12px 24px',
-          fontSize: '15px',
-          borderRadius: 'var(--radius-md)',
-          gap: '10px'
+          padding: '10px 20px',
+          fontSize: '14px',
+          borderRadius: 'var(--radius-sm)',
+          gap: '8px'
         };
       case 'md':
       default:
         return {
-          padding: '8px 16px',
+          padding: '7px 14px',
           fontSize: '13px',
-          borderRadius: 'var(--radius-md)',
-          gap: '8px'
+          borderRadius: 'var(--radius-sm)',
+          gap: '7px'
         };
     }
   };

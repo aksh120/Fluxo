@@ -47,7 +47,7 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
       const playheadX = width / 2;
 
       // Clear Canvas Background
-      ctx.fillStyle = '#0a0b10';
+      ctx.fillStyle = '#080809';
       ctx.fillRect(0, 0, width, h);
 
       // Center Divider line between Deck A & Deck B
@@ -70,9 +70,9 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
         halfH,
         playheadX,
         pixelsPerSecond,
-        '#00f2fe',
-        'rgba(0, 242, 254, 0.35)',
-        'rgba(0, 242, 254, 0.12)'
+        '#38BDF8',
+        'rgba(56, 189, 248, 0.4)',
+        'rgba(56, 189, 248, 0.12)'
       );
 
       // ==========================================
@@ -87,9 +87,9 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
         halfH,
         playheadX,
         pixelsPerSecond,
-        '#ff0080',
-        'rgba(255, 0, 128, 0.35)',
-        'rgba(255, 0, 128, 0.12)'
+        '#FB7185',
+        'rgba(251, 113, 133, 0.4)',
+        'rgba(251, 113, 133, 0.12)'
       );
 
       // ==========================================
@@ -99,10 +99,10 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
         const transStartX = playheadX + (transitionMarker.startSec - deckA.currentTime) * pixelsPerSecond;
         const transEndX = playheadX + (transitionMarker.endSec - deckA.currentTime) * pixelsPerSecond;
         if (transEndX > 0 && transStartX < width) {
-          ctx.fillStyle = 'rgba(121, 40, 202, 0.18)';
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.18)';
           ctx.fillRect(Math.max(0, transStartX), 0, transEndX - transStartX, h);
 
-          ctx.strokeStyle = 'rgba(192, 132, 252, 0.7)';
+          ctx.strokeStyle = 'rgba(34, 197, 94, 0.7)';
           ctx.lineWidth = 1.5;
           ctx.strokeRect(Math.max(0, transStartX), 0, transEndX - transStartX, h);
         }
@@ -111,7 +111,7 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
       // ==========================================
       // 4. Center Playhead (Vertical Glowing Line)
       // ==========================================
-      ctx.shadowColor = '#00f2fe';
+      ctx.shadowColor = '#38BDF8';
       ctx.shadowBlur = 8;
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2;
@@ -245,7 +245,7 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
         borderRadius: 'var(--radius-md)',
         overflow: 'hidden',
         border: '1px solid var(--border-glass)',
-        backgroundColor: '#0a0b10',
+        backgroundColor: '#080809',
         boxShadow: 'var(--shadow-md)',
         position: 'relative'
       }}

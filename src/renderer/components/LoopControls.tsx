@@ -78,7 +78,7 @@ export const LoopControls: React.FC<LoopControlsProps> = ({
                 borderRadius: 'var(--radius-xs)',
                 border: isSelected ? `1px solid ${accentColor}` : '1px solid var(--border-subtle)',
                 backgroundColor: isSelected ? accentColor : 'rgba(255, 255, 255, 0.04)',
-                color: isSelected ? '#0B0F19' : 'var(--text-secondary)',
+                color: isSelected ? 'var(--bg-primary)' : 'var(--text-secondary)',
                 boxShadow: isSelected ? `0 0 8px ${accentColor}50` : 'none',
                 cursor: 'pointer',
                 textAlign: 'center',

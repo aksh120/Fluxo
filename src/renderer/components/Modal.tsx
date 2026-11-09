@@ -56,7 +56,7 @@ export const Modal: React.FC<ModalProps> = ({
         style={{
           width: '100%',
           maxWidth,
-          backgroundColor: '#101726',
+          backgroundColor: 'var(--bg-elevated)',
           border: '1px solid var(--border-glass-hover)',
           borderRadius: 'var(--radius-lg)',
           boxShadow: 'var(--shadow-lg)',

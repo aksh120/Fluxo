@@ -129,7 +129,7 @@ export const StemMixer: React.FC<StemMixerProps> = ({
                   borderRadius: '2px',
                   border: stemState.isVocalSolo ? '1px solid var(--accent-cyan)' : '1px solid var(--border-subtle)',
                   backgroundColor: stemState.isVocalSolo ? 'var(--accent-cyan)' : 'transparent',
-                  color: stemState.isVocalSolo ? '#0B0F19' : 'var(--text-muted)',
+                  color: stemState.isVocalSolo ? 'var(--bg-primary)' : 'var(--text-muted)',
                   cursor: 'pointer'
                 }}
               >
@@ -198,7 +198,7 @@ export const StemMixer: React.FC<StemMixerProps> = ({
                   borderRadius: '2px',
                   border: stemState.isInstrumentalSolo ? '1px solid var(--accent-magenta)' : '1px solid var(--border-subtle)',
                   backgroundColor: stemState.isInstrumentalSolo ? 'var(--accent-magenta)' : 'transparent',
-                  color: stemState.isInstrumentalSolo ? '#0B0F19' : 'var(--text-muted)',
+                  color: stemState.isInstrumentalSolo ? 'var(--bg-primary)' : 'var(--text-muted)',
                   cursor: 'pointer'
                 }}
               >

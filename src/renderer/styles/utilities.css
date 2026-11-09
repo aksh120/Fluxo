@@ -1,81 +1,83 @@
 /**
  * Fluxo CSS Utility Classes
- * Glassmorphic cards, buttons, glowing borders, animations, and typography
+ * Hardware-grade cards, buttons, tactile borders, clean typography
+ * Disciplined, anti-slop design system
  */
 
-/* Glass Cards & Panels */
-.glass-panel {
-  background: var(--glass-card);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  transition: all var(--transition-normal);
+/* Hardware Panels & Structured Cards */
+.glass-panel,
+.surface-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.glass-panel-hover:hover {
-  background: var(--glass-card-hover);
-  border-color: var(--border-glass-hover);
-  transform: translateY(-1px);
+.glass-panel-hover:hover,
+.surface-panel-hover:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+  /* Intentionally no transform: translateY(-1px) to preserve grid alignment */
 }
 
-.glass-pill {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: var(--glass-blur-sm);
-  border: 1px solid var(--border-glass);
+.glass-pill,
+.surface-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-full);
-  padding: 4px 12px;
+  padding: 4px 10px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-secondary);
+  transition: border-color var(--transition-fast);
 }
 
-/* Typography Helpers */
+.glass-pill:hover,
+.surface-pill:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+/* Typography Helpers - Structured Hierarchy */
 .display-title {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
 }
 
 .section-title {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .text-gradient-cyan {
-  background: var(--gradient-cyan);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--accent-cyan);
 }
 
 .text-gradient-magenta {
-  background: var(--gradient-magenta);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--accent-magenta);
 }
 
 .text-gradient-brand {
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--accent-cyan);
 }
 
-/* Glowing Highlights */
+/* Tactile Border Highlights (clean 1px indicators, no flashlight glows) */
 .glow-cyan {
-  box-shadow: var(--deck-a-glow);
+  border-color: var(--deck-a-primary) !important;
 }
 
 .glow-magenta {
-  box-shadow: var(--deck-b-glow);
+  border-color: var(--deck-b-primary) !important;
 }
 
 /* Camelot Key Badge Colors */
@@ -83,13 +85,13 @@
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 11px;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
 }
 
 .badge-bpm {
@@ -97,7 +99,7 @@
   font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--bg-primary);
   padding: 2px 6px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--border-subtle);
@@ -120,22 +122,7 @@
   text-transform: uppercase;
 }
 
-/* Animations */
-@keyframes pulseGlow {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.6;
-    transform: scale(0.96);
-  }
-}
-
-.pulse-beat {
-  animation: pulseGlow 500ms ease-in-out infinite;
-}
-
+/* Tactile Vinyl Rotation */
 @keyframes spinRecord {
   from {
     transform: rotate(0deg);
@@ -146,7 +133,7 @@
 }
 
 .spin-vinyl {
-  animation: spinRecord 1.8s linear infinite;
+  animation: spinRecord 2.2s linear infinite;
 }
 
 .spin-vinyl-paused {

@@ -109,7 +109,7 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
           width: `${size}px`,
           height: `${size}px`,
           borderRadius: '50%',
-          backgroundColor: '#121927',
+          backgroundColor: 'var(--bg-tertiary)',
           border: isKilled ? '2px solid var(--accent-rose)' : `2px solid rgba(255, 255, 255, 0.1)`,
           boxShadow: isDragging ? `0 0 14px ${getAccentColor()}` : '0 4px 10px rgba(0, 0, 0, 0.5)',
           cursor: 'ns-resize',
@@ -125,7 +125,7 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
             width: `${size - 10}px`,
             height: `${size - 10}px`,
             borderRadius: '50%',
-            background: 'linear-gradient(145deg, #1A2438, #0E1420)',
+            background: 'linear-gradient(145deg, #242429, #111113)',
             position: 'relative'
           }}
         >

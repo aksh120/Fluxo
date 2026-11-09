@@ -7,8 +7,7 @@ import {
   AlertCircle,
   FileAudio,
   Radio,
-  Sliders,
-  Sparkles
+  Sliders
 } from 'lucide-react';
 import { Button } from './Button';
 import type { FluxoProject, ExportProgress, ExportSettings } from '../../shared/types';
@@ -109,7 +108,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         style={{
           width: '100%',
           maxWidth: '580px',
-          backgroundColor: '#0F172A',
+          backgroundColor: 'var(--bg-elevated)',
           border: '1px solid var(--border-glass-hover)',
           borderRadius: '16px',
           boxShadow: '0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(79, 172, 254, 0.1)',

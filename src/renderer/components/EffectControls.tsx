@@ -1,5 +1,5 @@
 import React from 'react';
-import { Waves, Sparkles } from 'lucide-react';
+import { Waves, Activity } from 'lucide-react';
 import { RotaryKnob } from './RotaryKnob';
 import type { EchoSyncBeat, EffectsState } from '../audio/AudioEffectsChain';
 
@@ -141,7 +141,7 @@ export const EffectControls: React.FC<EffectControlsProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <Sparkles size={12} color="var(--accent-cyan)" />
+              <Activity size={12} color="var(--accent-cyan)" />
               <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)' }}>FLANGER</span>
             </div>
             <span

@@ -54,7 +54,7 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
       data-testid="now-playing-bar"
       style={{
         height: '76px',
-        backgroundColor: '#0E1422',
+        backgroundColor: 'var(--bg-secondary)',
         borderTop: '1px solid var(--border-glass)',
         padding: '0 20px',
         display: 'grid',
@@ -183,18 +183,18 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
               width: '40px',
               height: '40px',
               borderRadius: '50%',
-              background: isPlaying ? 'var(--gradient-cyan)' : '#F8FAFC',
-              color: '#0B0F19',
+              background: isPlaying ? 'var(--accent-emerald)' : '#F4F4F6',
+              color: '#080809',
               border: 'none',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: isPlaying ? 'var(--shadow-glow-cyan)' : '0 2px 8px rgba(0,0,0,0.4)',
-              transition: 'all var(--transition-fast)'
+              boxShadow: 'var(--shadow-sm)',
+              transition: 'background-color var(--transition-fast)'
             }}
           >
-            {isPlaying ? <Pause size={18} fill="#0B0F19" /> : <Play size={18} fill="#0B0F19" style={{ marginLeft: '2px' }} />}
+            {isPlaying ? <Pause size={18} fill="#080809" /> : <Play size={18} fill="#080809" style={{ marginLeft: '2px' }} />}
           </button>
 
           <button

@@ -17,7 +17,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(5, 8, 16, 0.85)',
+        backgroundColor: 'rgba(8, 8, 9, 0.85)',
         backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
@@ -32,7 +32,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
         style={{
           width: '100%',
           maxWidth: '540px',
-          backgroundColor: '#0F172A',
+          backgroundColor: 'var(--bg-elevated)',
           border: '1px solid var(--border-glass-hover)',
           borderRadius: '16px',
           boxShadow: '0 24px 60px rgba(0, 0, 0, 0.6)',

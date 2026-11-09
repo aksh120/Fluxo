@@ -8,7 +8,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
+  PlayCircle,
   Compass
 } from 'lucide-react';
 import { Tooltip } from './Tooltip';
@@ -64,8 +64,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
           id: 'autopilot',
           label: 'Autopilot',
           icon: <Compass size={18} color="var(--accent-cyan)" />,
-          badge: 'AI DJ',
-          subtitle: 'Hands-free auto sets'
+          badge: 'AUTO',
+          subtitle: 'Autonomous mixing sets'
         },
         {
           id: 'studio',
@@ -78,14 +78,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
           id: 'party',
           label: 'Party Mode',
           icon: <Radio size={18} />,
-          badge: 'AUTO',
-          subtitle: 'Crowd vibe mixing'
+          badge: 'SET',
+          subtitle: 'Dynamic energy flow'
         },
         {
           id: 'beginner',
           label: 'Beginner Player',
-          icon: <Sparkles size={18} color="var(--accent-cyan)" />,
-          subtitle: 'Simple 1-click mix'
+          icon: <PlayCircle size={18} color="var(--accent-cyan)" />,
+          subtitle: '1-click seamless mix'
         },
         ...(ENABLE_MIX_CREATOR
           ? [
@@ -172,7 +172,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
                     width: '100%',
                     padding: isCollapsed ? '9px 0' : '9px 12px',
                     justifyContent: isCollapsed ? 'center' : 'flex-start',
-                    borderRadius: 'var(--radius-md)',
+                    borderRadius: 'var(--radius-sm)',
                     border: isActive ? '1px solid var(--border-focus)' : '1px solid transparent',
                     backgroundColor: isActive ? 'var(--bg-card-hover)' : 'transparent',
                     color: isActive ? 'var(--accent-cyan)' : 'var(--text-secondary)',

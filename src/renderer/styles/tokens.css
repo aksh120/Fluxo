@@ -1,67 +1,74 @@
 /**
  * Fluxo Design Tokens
- * Master color palette, typography, glassmorphism, and DJ deck themes
+ * Master color palette, typography, hardware-grade surfaces, and DJ deck themes
+ * Option 2: Club Booth CDJ (Pioneer Rekordbox / Allen & Heath Industry Standard)
+ * Ultra-deep carbon grays eliminating light halation with club green, orange, and sky blue signaling
  */
 
 :root {
-  /* Foundations - Deep Slate Dark Theme */
-  --bg-primary: #0B0F19;
-  --bg-secondary: #101726;
-  --bg-tertiary: #162035;
-  --bg-surface: #1A2640;
+  /* Foundations - Club Booth CDJ Hardware (Pioneer / Allen & Heath Standard) */
+  --bg-primary: #080809;          /* Deep anti-halation carbon black */
+  --bg-secondary: #111113;        /* Deck & mixer panels base */
+  --bg-tertiary: #19191C;         /* Channel strips, slots & cards */
+  --bg-surface: #19191C;          /* Default surface */
+  --bg-surface-hover: #202024;    /* Surface hover state */
+  --bg-elevated: #242429;         /* Elevated popovers, flyouts & modals */
+  --bg-card: #19191C;
+  --bg-card-hover: #202024;
+  --bg-input: #0D0D0F;            /* Recessed tactile inputs */
   
-  /* Glassmorphism Overlays */
-  --glass-base: rgba(16, 23, 38, 0.7);
-  --glass-card: rgba(19, 27, 46, 0.65);
-  --glass-card-hover: rgba(26, 38, 64, 0.85);
-  --glass-active: rgba(30, 41, 59, 0.9);
-  --glass-blur: blur(16px);
-  --glass-blur-sm: blur(8px);
+  /* Solid Hardware-Grade Panels (replaces blurry glassmorphic slop) */
+  --glass-base: #111113;
+  --glass-card: #19191C;
+  --glass-card-hover: #202024;
+  --glass-active: #242429;
+  --glass-blur: none;
+  --glass-blur-sm: none;
 
-  /* Borders & Glows */
-  --border-subtle: rgba(255, 255, 255, 0.05);
-  --border-glass: rgba(255, 255, 255, 0.08);
-  --border-glass-hover: rgba(255, 255, 255, 0.16);
-  --border-focus: rgba(0, 242, 254, 0.5);
+  /* Crisp, Disciplined Hardware Borders */
+  --border-subtle: #1E1E22;
+  --border-default: #26262B;
+  --border-glass: #26262B;
+  --border-glass-hover: #3E3E46;
+  --border-focus: #38BDF8;
 
-  /* Dynamic Brand Accents */
-  --accent-cyan: #00F2FE;
-  --accent-indigo: #4FACFE;
-  --accent-magenta: #F355A0;
-  --accent-violet: #8B5CF6;
-  --accent-amber: #F59E0B;
-  --accent-emerald: #10B981;
-  --accent-rose: #F43F5E;
+  /* Functional DJ Brand & Signaling Accents */
+  --accent-cyan: #38BDF8;         /* Rekordbox Sky Blue */
+  --accent-indigo: #38BDF8;       /* Primary accent link */
+  --accent-magenta: #FB7185;      /* Warm Coral Rose */
+  --accent-amber: #F97316;        /* Hardware Orange (CUE / Warning) */
+  --accent-emerald: #22C55E;      /* Club Emerald Green (PLAY / Active) */
+  --accent-rose: #EF4444;         /* Error / Emergency Stop */
 
-  /* Gradients */
-  --gradient-brand: linear-gradient(135deg, #00F2FE 0%, #4FACFE 50%, #F355A0 100%);
-  --gradient-cyan: linear-gradient(135deg, #00F2FE 0%, #4FACFE 100%);
-  --gradient-magenta: linear-gradient(135deg, #F355A0 0%, #8B5CF6 100%);
-  --gradient-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+  /* Disciplined Functional Gradients */
+  --gradient-brand: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
+  --gradient-cyan: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+  --gradient-magenta: linear-gradient(135deg, #FB7185 0%, #E11D48 100%);
+  --gradient-glass: none;
 
-  /* Virtual Deck Specialized Colors */
-  --deck-a-primary: #00F2FE;
-  --deck-a-glow: 0 0 24px rgba(0, 242, 254, 0.35);
-  --deck-a-bg: rgba(0, 242, 254, 0.08);
-  --deck-a-border: rgba(0, 242, 254, 0.3);
+  /* Virtual Deck Specialized Colors (Deck A: Sky Blue / Deck B: Coral Rose) */
+  --deck-a-primary: #38BDF8;
+  --deck-a-glow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --deck-a-bg: rgba(56, 189, 248, 0.08);
+  --deck-a-border: rgba(56, 189, 248, 0.3);
 
-  --deck-b-primary: #F355A0;
-  --deck-b-glow: 0 0 24px rgba(243, 85, 160, 0.35);
-  --deck-b-bg: rgba(243, 85, 160, 0.08);
-  --deck-b-border: rgba(243, 85, 160, 0.3);
+  --deck-b-primary: #FB7185;
+  --deck-b-glow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --deck-b-bg: rgba(251, 113, 133, 0.08);
+  --deck-b-border: rgba(251, 113, 133, 0.3);
 
-  /* Typography Colors */
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --text-disabled: #475569;
+  /* High-Contrast Zinc Typography Colors */
+  --text-primary: #F4F4F6;        /* Zinc 100 crisp white */
+  --text-secondary: #9E9EA7;      /* Zinc 400 neutral */
+  --text-muted: #5B5B66;          /* Zinc 500 */
+  --text-disabled: #3F3F46;       /* Zinc 700 */
 
   /* Typography Fonts */
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Outfit', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 
-  /* Spacing Scale */
+  /* Strict Spacing Scale (4/8-point rhythm) */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
@@ -69,23 +76,23 @@
   --space-xl: 32px;
   --space-2xl: 48px;
 
-  /* Radii */
+  /* Standardized Border Radiuses */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-glow-cyan: 0 0 20px rgba(0, 242, 254, 0.35);
-  --shadow-glow-magenta: 0 0 20px rgba(243, 85, 160, 0.35);
+  /* Clean, Tactile Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.65);
+  --shadow-glow-cyan: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-glow-magenta: 0 1px 2px rgba(0, 0, 0, 0.4);
 
-  /* Motion & Transitions */
+  /* Predictable, Non-Jittery Transitions */
   --transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-smooth: 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }

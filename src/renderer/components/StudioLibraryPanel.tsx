@@ -149,7 +149,7 @@ export const StudioLibraryPanel: React.FC<StudioLibraryPanelProps> = ({
             disabled={!referenceKey}
             className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase transition-colors disabled:opacity-30 ${
               filterMode === 'key_match'
-                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
                 : 'bg-slate-800/60 text-slate-400 hover:text-slate-200'
             }`}
           >
