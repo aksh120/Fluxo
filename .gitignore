@@ -86,6 +86,7 @@ release
 
 # Fluxo Local Application Cache
 cache/
+dev/
 *.peaks
 *.stems
 *.db
