@@ -7,17 +7,18 @@
 
 import React from 'react';
 import {
-  Sparkles,
   Zap,
   Mic,
   Sliders,
-  CheckCircle2,
-  AlertTriangle,
   Play,
   RotateCcw,
-  Volume2
+  Volume2,
+  Disc,
+  TrendingUp,
+  Flame,
+  Waves,
+  Activity
 } from 'lucide-react';
-import { Badge } from './Badge';
 import { Button } from './Button';
 import type { Track } from '../../shared/types';
 import type { TransitionPlan, TransitionFamily } from '../audio/TransitionPlanner';
@@ -35,14 +36,14 @@ export interface TransitionWorkspaceProps {
   onPreviewTransition?: () => void;
 }
 
-const FAMILIES: { id: TransitionFamily; label: string; icon: string }[] = [
-  { id: 'vocal_crossover', label: 'Vocal Crossover', icon: '🎤' },
-  { id: 'bass_swap', label: 'Bass Swap', icon: '⚡' },
-  { id: 'phrase_beatmix', label: 'Phrase Beatmix', icon: '🎚️' },
-  { id: 'instrumental_handoff', label: 'Inst. Handoff', icon: '🥁' },
-  { id: 'breakdown_build', label: 'Breakdown / Build', icon: '📈' },
-  { id: 'drop_transition', label: 'Drop Punch', icon: '💥' },
-  { id: 'echo_out', label: 'Echo Out', icon: '🌊' }
+const FAMILIES: { id: TransitionFamily; label: string; icon: React.ReactNode }[] = [
+  { id: 'vocal_crossover', label: 'Vocal Crossover', icon: <Mic size={13} /> },
+  { id: 'bass_swap', label: 'Bass Swap', icon: <Zap size={13} /> },
+  { id: 'phrase_beatmix', label: 'Phrase Beatmix', icon: <Sliders size={13} /> },
+  { id: 'instrumental_handoff', label: 'Inst. Handoff', icon: <Disc size={13} /> },
+  { id: 'breakdown_build', label: 'Breakdown / Build', icon: <TrendingUp size={13} /> },
+  { id: 'drop_transition', label: 'Drop Punch', icon: <Flame size={13} /> },
+  { id: 'echo_out', label: 'Echo Out', icon: <Waves size={13} /> }
 ];
 
 export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
@@ -61,87 +62,254 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
 
   // Confidence styling
   const confidencePct = plan ? Math.round(plan.confidence * 100) : 0;
-  const confidenceColor =
-    confidencePct >= 85 ? 'text-emerald-400' : confidencePct >= 70 ? 'text-yellow-400' : 'text-rose-400';
+  const confidenceColorHex =
+    confidencePct >= 85 ? '#22C55E' : confidencePct >= 70 ? '#F59E0B' : '#FB7185';
 
   return (
     <div
       data-testid="transition-workspace"
-      className="w-full bg-slate-900/90 border border-slate-800 rounded-2xl p-5 backdrop-blur-xl shadow-2xl flex flex-col gap-4 text-white"
+      style={{
+        width: '100%',
+        backgroundColor: 'var(--bg-card, #19191C)',
+        border: '1px solid var(--border-default, #26262B)',
+        borderRadius: 'var(--radius-lg, 12px)',
+        padding: '20px 24px',
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        color: 'var(--text-primary, #F1F5F9)'
+      }}
     >
       {/* Workspace Header */}
-      <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-            <Sparkles className="w-5 h-5 text-slate-950" />
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid var(--border-glass, rgba(255, 255, 255, 0.08))',
+          paddingBottom: '14px'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div
+            style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '8px',
+              backgroundColor: 'rgba(56, 189, 248, 0.12)',
+              border: '1px solid rgba(56, 189, 248, 0.3)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}
+          >
+            <Activity size={18} color="var(--deck-a-primary, #38BDF8)" />
           </div>
           <div>
-            <h3 className="font-bold text-base tracking-wide flex items-center gap-2">
-              Transition Workspace
+            <h3
+              style={{
+                fontFamily: 'var(--font-display, "Rajdhani", sans-serif)',
+                fontSize: '15px',
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+                color: 'var(--text-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                margin: 0
+              }}
+            >
+              <span>Transition Workspace</span>
               {isActive && (
-                <span className="px-2 py-0.5 text-xs font-semibold uppercase tracking-wider bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 rounded-full animate-pulse">
+                <span
+                  style={{
+                    padding: '2px 8px',
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                    color: 'var(--deck-a-primary, #38BDF8)',
+                    border: '1px solid var(--deck-a-primary, #38BDF8)',
+                    borderRadius: '12px'
+                  }}
+                >
                   Mixing Live ({Math.round(progress * 100)}%)
                 </span>
               )}
             </h3>
-            <p className="text-xs text-slate-400">
-              AI-assisted phrase matching, vocal activity analysis & frequency management
+            <p style={{ margin: '3px 0 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
+              Harmonic phrase matching, vocal activity analysis & frequency management
             </p>
           </div>
         </div>
 
         {/* Confidence & Analysis Status */}
-        <div className="flex items-center gap-3">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {isAnalyzing && (
-            <div className="flex items-center gap-2 text-xs text-cyan-400 bg-cyan-950/40 px-3 py-1 rounded-full border border-cyan-800/50">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '11px',
+                fontWeight: 600,
+                color: 'var(--deck-a-primary, #38BDF8)',
+                backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                padding: '4px 12px',
+                borderRadius: '16px',
+                border: '1px solid rgba(56, 189, 248, 0.3)'
+              }}
+            >
+              <span
+                style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--deck-a-primary, #38BDF8)'
+                }}
+              />
               <span>Analyzing Stems & Phrasing...</span>
             </div>
           )}
 
           {plan && hasBothTracks && (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-800/70 border border-slate-700/60 text-xs">
-              <span className="text-slate-400">Match Confidence:</span>
-              <span className={`font-bold ${confidenceColor}`}>{confidencePct}%</span>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '5px 12px',
+                borderRadius: '6px',
+                backgroundColor: 'var(--bg-surface, #111113)',
+                border: '1px solid var(--border-default, #26262B)',
+                fontSize: '12px'
+              }}
+            >
+              <span style={{ color: 'var(--text-muted)' }}>Match Confidence:</span>
+              <span style={{ fontWeight: 700, color: confidenceColorHex, fontFamily: 'var(--font-mono)' }}>
+                {confidencePct}%
+              </span>
             </div>
           )}
         </div>
       </div>
 
       {/* Visual Dual Timeline Canvas */}
-      <div className="relative w-full h-32 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden flex flex-col justify-between p-3">
+      <div
+        style={{
+          position: 'relative',
+          width: '100%',
+          minHeight: '140px',
+          backgroundColor: 'var(--bg-primary, #080809)',
+          borderRadius: '10px',
+          border: '1px solid var(--border-subtle, #1F1F24)',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: '14px 16px',
+          boxSizing: 'border-box'
+        }}
+      >
         {hasBothTracks ? (
           <>
             {/* Track A Strip (Outgoing - Cyan) */}
-            <div className="w-full flex items-center gap-3">
-              <span className="text-[10px] font-bold tracking-wider text-cyan-400 uppercase w-14 truncate">
+            <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  fontFamily: 'var(--font-mono)',
+                  letterSpacing: '0.06em',
+                  color: 'var(--deck-a-primary, #38BDF8)',
+                  textTransform: 'uppercase',
+                  width: '56px',
+                  flexShrink: 0
+                }}
+              >
                 Deck A
               </span>
-              <div className="relative flex-1 h-10 bg-slate-900 rounded-md overflow-hidden border border-slate-800">
+              <div
+                style={{
+                  position: 'relative',
+                  flex: 1,
+                  height: '38px',
+                  backgroundColor: 'var(--bg-surface, #111113)',
+                  borderRadius: '6px',
+                  overflow: 'hidden',
+                  border: '1px solid var(--border-subtle, #1F1F24)'
+                }}
+              >
                 {/* Simulated waveform peak blocks */}
-                <div className="absolute inset-0 flex items-center justify-around opacity-40 px-2">
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-around',
+                    opacity: 0.35,
+                    padding: '0 8px'
+                  }}
+                >
                   {Array.from({ length: 48 }).map((_, i) => (
                     <div
                       key={i}
-                      className="w-1 bg-cyan-400 rounded-full"
-                      style={{ height: `${20 + ((i * 17) % 70)}%` }}
+                      style={{
+                        width: '3px',
+                        backgroundColor: 'var(--deck-a-primary, #38BDF8)',
+                        borderRadius: '2px',
+                        height: `${20 + ((i * 17) % 70)}%`
+                      }}
                     />
                   ))}
                 </div>
 
                 {/* Vocal Region Overlay */}
                 <div
-                  className="absolute top-0 bottom-0 bg-purple-500/25 border-x border-purple-400/50 flex items-center justify-center text-[9px] text-purple-200 font-semibold"
-                  style={{ left: '20%', width: '55%' }}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: '20%',
+                    width: '55%',
+                    backgroundColor: 'rgba(168, 85, 247, 0.22)',
+                    borderLeft: '1px solid rgba(168, 85, 247, 0.6)',
+                    borderRight: '1px solid rgba(168, 85, 247, 0.6)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    color: '#F3E8FF',
+                    gap: '4px'
+                  }}
                 >
-                  <Mic className="w-3 h-3 mr-1 text-purple-300" />
-                  Active Vocal Phrase
+                  <Mic size={12} color="#D8B4FE" />
+                  <span>Active Vocal Phrase</span>
                 </div>
 
                 {/* Transition Out Region Bracket */}
                 <div
-                  className="absolute top-0 bottom-0 bg-cyan-500/20 border-r-2 border-cyan-400 flex items-center justify-end pr-2 text-[9px] text-cyan-300 font-bold"
-                  style={{ left: '60%', width: '38%' }}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: '60%',
+                    width: '38%',
+                    backgroundColor: 'rgba(56, 189, 248, 0.18)',
+                    borderRight: '2px solid var(--deck-a-primary, #38BDF8)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'flex-end',
+                    paddingRight: '10px',
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    color: 'var(--deck-a-primary, #38BDF8)'
+                  }}
                 >
                   Outgoing Mix
                 </div>
@@ -149,74 +317,207 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
             </div>
 
             {/* Overlap & Handoff Indicators */}
-            <div className="relative w-full h-5 flex items-center">
+            <div style={{ position: 'relative', width: '100%', height: '24px', display: 'flex', alignItems: 'center' }}>
               {/* Bass Swap Marker */}
               <div
-                className="absolute flex items-center gap-1 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/60 text-[9px] font-bold text-amber-300 shadow-sm"
-                style={{ left: '70%' }}
+                style={{
+                  position: 'absolute',
+                  left: '70%',
+                  transform: 'translateX(-50%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '2px 8px',
+                  borderRadius: '12px',
+                  backgroundColor: 'rgba(245, 158, 11, 0.18)',
+                  border: '1px solid rgba(245, 158, 11, 0.5)',
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  color: '#FCD34D',
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.3)',
+                  zIndex: 2
+                }}
               >
-                <Zap className="w-2.5 h-2.5 text-amber-400 fill-amber-400" />
-                Bass Swap
+                <Zap size={11} color="#F59E0B" fill="#F59E0B" />
+                <span>Bass Swap</span>
               </div>
 
               {/* Vocal Handoff Marker */}
               <div
-                className="absolute flex items-center gap-1 -translate-x-1/2 px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/60 text-[9px] font-bold text-purple-300 shadow-sm"
-                style={{ left: '80%' }}
+                style={{
+                  position: 'absolute',
+                  left: '80%',
+                  transform: 'translateX(-50%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '2px 8px',
+                  borderRadius: '12px',
+                  backgroundColor: 'rgba(168, 85, 247, 0.18)',
+                  border: '1px solid rgba(168, 85, 247, 0.5)',
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  color: '#F3E8FF',
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.3)',
+                  zIndex: 2
+                }}
               >
-                <Mic className="w-2.5 h-2.5 text-purple-400" />
-                Vocal Handoff
+                <Mic size={11} color="#C084FC" />
+                <span>Vocal Handoff</span>
               </div>
 
               {/* Active playback crossfader cursor */}
               {isActive && (
                 <div
-                  className="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_10px_white] z-10 transition-all duration-75"
-                  style={{ left: `${60 + progress * 35}%` }}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    width: '2px',
+                    backgroundColor: '#FFFFFF',
+                    boxShadow: '0 0 10px #FFFFFF',
+                    zIndex: 10,
+                    left: `${60 + progress * 35}%`,
+                    transition: 'left 75ms linear'
+                  }}
                 />
               )}
             </div>
 
-            {/* Track B Strip (Incoming - Magenta) */}
-            <div className="w-full flex items-center gap-3">
-              <span className="text-[10px] font-bold tracking-wider text-pink-400 uppercase w-14 truncate">
+            {/* Track B Strip (Incoming - Magenta/Coral) */}
+            <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  fontFamily: 'var(--font-mono)',
+                  letterSpacing: '0.06em',
+                  color: 'var(--deck-b-primary, #FB7185)',
+                  textTransform: 'uppercase',
+                  width: '56px',
+                  flexShrink: 0
+                }}
+              >
                 Deck B
               </span>
-              <div className="relative flex-1 h-10 bg-slate-900 rounded-md overflow-hidden border border-slate-800">
+              <div
+                style={{
+                  position: 'relative',
+                  flex: 1,
+                  height: '38px',
+                  backgroundColor: 'var(--bg-surface, #111113)',
+                  borderRadius: '6px',
+                  overflow: 'hidden',
+                  border: '1px solid var(--border-subtle, #1F1F24)'
+                }}
+              >
                 {/* Waveform peaks */}
-                <div className="absolute inset-0 flex items-center justify-around opacity-40 px-2">
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-around',
+                    opacity: 0.35,
+                    padding: '0 8px'
+                  }}
+                >
                   {Array.from({ length: 48 }).map((_, i) => (
                     <div
                       key={i}
-                      className="w-1 bg-pink-400 rounded-full"
-                      style={{ height: `${20 + ((i * 23) % 75)}%` }}
+                      style={{
+                        width: '3px',
+                        backgroundColor: 'var(--deck-b-primary, #FB7185)',
+                        borderRadius: '2px',
+                        height: `${20 + ((i * 23) % 75)}%`
+                      }}
                     />
                   ))}
                 </div>
 
                 {/* Instrumental Intro Lead-in */}
                 <div
-                  className="absolute top-0 bottom-0 bg-cyan-500/25 border-r border-cyan-400/50 flex items-center pl-2 text-[9px] text-cyan-200 font-semibold"
-                  style={{ left: '0%', width: '45%' }}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: '0%',
+                    width: '45%',
+                    backgroundColor: 'rgba(56, 189, 248, 0.18)',
+                    borderRight: '1px solid rgba(56, 189, 248, 0.5)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    paddingLeft: '10px',
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    color: 'var(--deck-a-primary, #38BDF8)'
+                  }}
                 >
                   Clean Instrumental
                 </div>
 
                 {/* Incoming Vocal Enter point */}
                 <div
-                  className="absolute top-0 bottom-0 bg-pink-500/25 border-x border-pink-400/50 flex items-center justify-center text-[9px] text-pink-200 font-semibold"
-                  style={{ left: '45%', width: '50%' }}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: '45%',
+                    width: '50%',
+                    backgroundColor: 'rgba(251, 113, 133, 0.22)',
+                    borderLeft: '1px solid rgba(251, 113, 133, 0.6)',
+                    borderRight: '1px solid rgba(251, 113, 133, 0.6)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    color: '#FFE4E6',
+                    gap: '4px'
+                  }}
                 >
-                  <Mic className="w-3 h-3 mr-1 text-pink-300" />
-                  Incoming Vocal Phrase
+                  <Mic size={12} color="#FDA4AF" />
+                  <span>Incoming Vocal Phrase</span>
                 </div>
               </div>
             </div>
           </>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 gap-1">
-            <Sliders className="w-6 h-6 text-slate-600" />
-            <span className="text-xs">Load tracks into both Deck A and Deck B to plan transition</span>
+          <div
+            style={{
+              width: '100%',
+              height: '130px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '10px',
+              textAlign: 'center'
+            }}
+          >
+            <div
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '50%',
+                backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid var(--border-default, #26262B)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <Sliders size={20} color="var(--text-muted, #64748B)" />
+            </div>
+            <div>
+              <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                Awaiting Dual-Deck Tracks
+              </div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '3px' }}>
+                Load tracks into both Deck A and Deck B to plan transition
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -225,26 +526,68 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
       {plan && hasBothTracks && (
         <div
           data-testid="plan-explanation-card"
-          className="w-full bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 flex items-start gap-3"
+          style={{
+            width: '100%',
+            backgroundColor: 'rgba(0, 0, 0, 0.4)',
+            border: '1px solid var(--border-default, #26262B)',
+            borderRadius: '8px',
+            padding: '12px 16px',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '12px',
+            boxSizing: 'border-box'
+          }}
         >
-          <div className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center shrink-0 mt-0.5">
-            <Zap className="w-4 h-4 text-cyan-400" />
+          <div
+            style={{
+              width: '28px',
+              height: '28px',
+              borderRadius: '6px',
+              backgroundColor: 'rgba(56, 189, 248, 0.12)',
+              border: '1px solid rgba(56, 189, 248, 0.3)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              marginTop: '2px'
+            }}
+          >
+            <Zap size={14} color="var(--deck-a-primary, #38BDF8)" />
           </div>
-          <div className="flex-1">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-0.5">
+          <div style={{ flex: 1 }}>
+            <div
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                color: 'var(--deck-a-primary, #38BDF8)',
+                marginBottom: '4px'
+              }}
+            >
               Plan Analysis • {plan.family.replace('_', ' ').toUpperCase()} ({plan.timing.durationBars} Bars)
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">{plan.explanation}</p>
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.5' }}>
+              {plan.explanation}
+            </p>
           </div>
         </div>
       )}
 
       {/* Transition Family Picker Strip */}
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <span
+          style={{
+            fontSize: '10px',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.08em',
+            color: 'var(--text-muted, #64748B)'
+          }}
+        >
           Transition Style Family
         </span>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {FAMILIES.map((fam) => {
             const isSelected = plan?.family === fam.id;
             return (
@@ -252,13 +595,27 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
                 key={fam.id}
                 onClick={() => onSelectFamily(fam.id)}
                 disabled={!hasBothTracks || isActive}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all border ${
-                  isSelected
-                    ? 'bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border-cyan-400 text-cyan-300 shadow-lg shadow-cyan-500/10'
-                    : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:text-white hover:border-slate-600'
-                } disabled:opacity-40 disabled:cursor-not-allowed`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '7px 14px',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                  cursor: !hasBothTracks || isActive ? 'not-allowed' : 'pointer',
+                  opacity: !hasBothTracks ? 0.35 : 1,
+                  backgroundColor: isSelected ? 'rgba(56, 189, 248, 0.15)' : 'var(--bg-surface, #111113)',
+                  border: isSelected
+                    ? '1px solid var(--deck-a-primary, #38BDF8)'
+                    : '1px solid var(--border-default, #26262B)',
+                  color: isSelected ? 'var(--deck-a-primary, #38BDF8)' : 'var(--text-secondary, #94A3B8)',
+                  boxShadow: isSelected ? '0 0 10px rgba(56, 189, 248, 0.2)' : 'none',
+                  transition: 'all var(--transition-fast, 0.15s ease)'
+                }}
               >
-                <span>{fam.icon}</span>
+                <span style={{ display: 'flex', alignItems: 'center' }}>{fam.icon}</span>
                 <span>{fam.label}</span>
               </button>
             );
@@ -267,18 +624,36 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
       </div>
 
       {/* Bottom Transport Triggers */}
-      <div className="flex items-center justify-between pt-2 border-t border-slate-800/80">
-        <div className="flex items-center gap-2 text-xs text-slate-400">
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingTop: '14px',
+          borderTop: '1px solid var(--border-glass, rgba(255, 255, 255, 0.08))'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-secondary)' }}>
           <span>Timing Window:</span>
-          <span className="font-mono text-slate-200">
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontWeight: 600,
+              color: 'var(--text-primary)',
+              backgroundColor: 'var(--bg-surface, #111113)',
+              border: '1px solid var(--border-default, #26262B)',
+              padding: '3px 8px',
+              borderRadius: '4px'
+            }}
+          >
             {plan ? `${Math.round(plan.timing.durationSeconds)}s (${plan.timing.durationBars} bars)` : '16 bars'}
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {onPreviewTransition && (
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={onPreviewTransition}
               disabled={!hasBothTracks || isActive}
@@ -297,9 +672,12 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
               size="sm"
               onClick={onTriggerTransition}
               disabled={!hasBothTracks}
-              className="bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-bold px-5 shadow-lg shadow-cyan-500/25"
+              leftIcon={<Zap size={14} />}
+              style={{
+                backgroundColor: hasBothTracks ? 'var(--deck-play, #22C55E)' : undefined,
+                borderColor: hasBothTracks ? '#22C55E' : undefined
+              }}
             >
-              <Zap className="w-4 h-4 mr-1.5 fill-slate-950" />
               Execute DJ Transition
             </Button>
           )}
