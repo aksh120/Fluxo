@@ -67,11 +67,9 @@ export const Slider: React.FC<SliderProps> = ({
         <span
           style={{
             fontSize: '11px',
-            fontFamily: 'var(--font-display)',
-            fontWeight: 600,
-            color: 'var(--text-secondary)',
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase'
+            fontFamily: 'var(--font-body)',
+            fontWeight: 500,
+            color: 'var(--text-secondary)'
           }}
         >
           {label}
@@ -94,8 +92,9 @@ export const Slider: React.FC<SliderProps> = ({
           style={{
             position: 'absolute',
             borderRadius: 'var(--radius-full)',
-            backgroundColor: 'rgba(255, 255, 255, 0.08)',
+            backgroundColor: 'var(--surface-well)',
             border: '1px solid var(--border-subtle)',
+            boxShadow: 'var(--well-shadow)',
             pointerEvents: 'none',
             ...(isVertical
               ? { width: '6px', height: '100%', left: '9px' }
@@ -108,7 +107,6 @@ export const Slider: React.FC<SliderProps> = ({
               position: 'absolute',
               borderRadius: 'var(--radius-full)',
               backgroundColor: getAccentColor(),
-              boxShadow: `0 0 8px ${getAccentColor()}`,
               ...(isVertical
                 ? {
                     width: '100%',

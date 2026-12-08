@@ -83,16 +83,14 @@ export const SourceBadge: React.FC<SourceBadgeProps> = ({ sourceType }) => {
   return (
     <span
       style={{
-        fontSize: '10px',
-        fontWeight: 700,
-        fontFamily: 'var(--font-display)',
-        padding: '2px 6px',
+        fontSize: '11px',
+        fontWeight: 500,
+        fontFamily: 'var(--font-mono)',
+        padding: '2px 8px',
         borderRadius: 'var(--radius-xs)',
-        textTransform: 'uppercase',
-        letterSpacing: '0.04em',
-        backgroundColor: isYt ? 'rgba(239, 68, 68, 0.15)' : 'rgba(0, 242, 254, 0.1)',
+        backgroundColor: isYt ? 'rgba(239, 68, 68, 0.12)' : 'rgba(56, 189, 248, 0.1)',
         color: isYt ? '#EF4444' : 'var(--accent-cyan)',
-        border: `1px solid ${isYt ? 'rgba(239, 68, 68, 0.3)' : 'rgba(0, 242, 254, 0.25)'}`
+        border: `1px solid ${isYt ? 'rgba(239, 68, 68, 0.25)' : 'rgba(56, 189, 248, 0.25)'}`
       }}
     >
       {isYt ? 'YouTube' : 'Local'}
@@ -140,7 +138,6 @@ export const Badge: React.FC<BadgeProps> = ({
         backgroundColor: current.bg,
         color: current.text,
         border: `1px solid ${current.border}`,
-        letterSpacing: '0.02em',
         lineHeight: 1.2
       }}
     >

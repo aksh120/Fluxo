@@ -24,48 +24,48 @@ export const Button: React.FC<ButtonProps> = ({
     switch (variant) {
       case 'primary':
         return {
-          background: 'var(--accent-cyan)',
-          color: '#080809',
-          border: '1px solid rgba(255, 255, 255, 0.2)',
-          boxShadow: 'var(--shadow-sm)',
-          fontWeight: 600
+          backgroundColor: '#F4F4F6',
+          color: '#09090B',
+          border: '1px solid rgba(255, 255, 255, 0.25)',
+          boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.5), var(--shadow-sm)',
+          fontWeight: 500
         };
       case 'deck-a':
         return {
-          background: 'var(--deck-a-bg)',
+          backgroundColor: 'var(--deck-a-bg)',
           color: 'var(--deck-a-primary)',
           border: '1px solid var(--deck-a-border)',
-          boxShadow: 'var(--shadow-sm)',
-          fontWeight: 600
+          boxShadow: 'var(--highlight-top)',
+          fontWeight: 500
         };
       case 'deck-b':
         return {
-          background: 'var(--deck-b-bg)',
+          backgroundColor: 'var(--deck-b-bg)',
           color: 'var(--deck-b-primary)',
           border: '1px solid var(--deck-b-border)',
-          boxShadow: 'var(--shadow-sm)',
-          fontWeight: 600
+          boxShadow: 'var(--highlight-top)',
+          fontWeight: 500
         };
       case 'danger':
         return {
-          background: 'rgba(239, 68, 68, 0.12)',
+          backgroundColor: 'rgba(239, 68, 68, 0.12)',
           color: 'var(--accent-rose)',
           border: '1px solid rgba(239, 68, 68, 0.3)',
           fontWeight: 500
         };
       case 'ghost':
         return {
-          background: 'transparent',
+          backgroundColor: 'transparent',
           color: 'var(--text-secondary)',
           border: '1px solid transparent'
         };
       case 'secondary':
       default:
         return {
-          background: 'var(--bg-surface)',
+          backgroundColor: 'var(--bg-surface)',
           color: 'var(--text-primary)',
           border: '1px solid var(--border-default)',
-          boxShadow: 'var(--shadow-sm)'
+          boxShadow: 'var(--highlight-top), var(--shadow-sm)'
         };
     }
   };
@@ -97,6 +97,10 @@ export const Button: React.FC<ButtonProps> = ({
     }
   };
 
+  const cleanOverrideStyle = style
+    ? Object.fromEntries(Object.entries(style).filter(([, v]) => v !== undefined))
+    : undefined;
+
   return (
     <button
       disabled={disabled}
@@ -107,12 +111,12 @@ export const Button: React.FC<ButtonProps> = ({
         fontFamily: 'var(--font-body)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.45 : 1,
-        transition: 'all var(--transition-fast)',
+        transition: 'background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast)',
         width: fullWidth ? '100%' : 'auto',
         outline: 'none',
         ...getVariantStyles(),
         ...getSizeStyles(),
-        ...style
+        ...cleanOverrideStyle
       }}
       className={`fluxo-button ${className}`}
       {...props}

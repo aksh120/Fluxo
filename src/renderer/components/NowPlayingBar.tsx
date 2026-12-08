@@ -55,7 +55,8 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
       style={{
         height: '76px',
         backgroundColor: 'var(--bg-secondary)',
-        borderTop: '1px solid var(--border-glass)',
+        borderTop: '1px solid var(--border-default)',
+        boxShadow: 'var(--highlight-top)',
         padding: '0 20px',
         display: 'grid',
         gridTemplateColumns: 'minmax(240px, 320px) 1fr minmax(240px, 320px)',
@@ -71,11 +72,12 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
         {/* Album Artwork / Vinyl Icon */}
         <div
           style={{
-            width: '48px',
-            height: '48px',
+            width: '44px',
+            height: '44px',
             borderRadius: 'var(--radius-sm)',
-            backgroundColor: 'var(--bg-card)',
-            border: '1px solid var(--border-glass)',
+            backgroundColor: 'var(--surface-well)',
+            border: '1px solid var(--border-default)',
+            boxShadow: 'var(--well-shadow)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -104,14 +106,14 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
             style={{
               fontFamily: 'var(--font-display)',
               fontSize: '13px',
-              fontWeight: 700,
+              fontWeight: 500,
               color: 'var(--text-primary)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis'
             }}
           >
-            {currentTrack ? currentTrack.title : 'Ready to Mix'}
+            {currentTrack ? currentTrack.title : 'Ready to mix'}
           </div>
 
           <div
@@ -128,14 +130,16 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
 
           {currentTrack && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-              <KeyBadge camelot="8A" musicalKey="Am" />
-              <BpmBadge bpm={126.0} />
+              {(currentTrack.camelotCode || currentTrack.musicalKey) && (
+                <KeyBadge camelot={currentTrack.camelotCode} musicalKey={currentTrack.musicalKey} />
+              )}
+              {currentTrack.bpm && <BpmBadge bpm={currentTrack.bpm} />}
               <span
                 style={{
-                  fontSize: '9px',
+                  fontSize: '10px',
                   fontFamily: 'var(--font-mono)',
-                  fontWeight: 700,
-                  padding: '1px 5px',
+                  fontWeight: 500,
+                  padding: '1px 6px',
                   borderRadius: 'var(--radius-xs)',
                   backgroundColor:
                     activeDeckId === 'A' ? 'var(--deck-a-bg)' : 'var(--deck-b-bg)',
@@ -146,7 +150,7 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
                   }`
                 }}
               >
-                DECK {activeDeckId}
+                Deck {activeDeckId}
               </span>
             </div>
           )}
@@ -217,7 +221,7 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
 
         {/* Scrubber Timeline */}
         <div style={{ width: '100%', maxWidth: '480px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', width: '36px', textAlign: 'right' }}>
+          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-muted)', width: '40px', textAlign: 'right' }}>
             {formatTime(currentTime)}
           </span>
 
@@ -230,7 +234,7 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
             accent={activeDeckId === 'A' ? 'cyan' : 'magenta'}
           />
 
-          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', width: '36px' }}>
+          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-muted)', width: '40px' }}>
             {formatTime(duration)}
           </span>
         </div>
@@ -243,10 +247,10 @@ export const NowPlayingBar: React.FC<NowPlayingBarProps> = ({
           variant={isTransitioning ? 'deck-b' : 'primary'}
           size="sm"
           onClick={onTriggerTransition}
-          leftIcon={<Zap size={14} className={isTransitioning ? 'pulse-beat' : ''} />}
+          leftIcon={<Zap size={14} strokeWidth={1.5} />}
           disabled={isTransitioning}
         >
-          {isTransitioning ? 'MIXING...' : 'TRANSITION'}
+          {isTransitioning ? 'Mixing...' : 'Transition'}
         </Button>
 
         {/* Master Volume Slider */}

@@ -110,10 +110,9 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
           <div>
             <h3
               style={{
-                fontFamily: 'var(--font-display, "Rajdhani", sans-serif)',
+                fontFamily: 'var(--font-display)',
                 fontSize: '15px',
-                fontWeight: 700,
-                letterSpacing: '0.04em',
+                fontWeight: 500,
                 color: 'var(--text-primary)',
                 display: 'flex',
                 alignItems: 'center',
@@ -121,22 +120,22 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
                 margin: 0
               }}
             >
-              <span>Transition Workspace</span>
+              <span>Transition workspace</span>
               {isActive && (
                 <span
                   style={{
                     padding: '2px 8px',
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.06em',
-                    backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                    fontSize: '11px',
+                    fontWeight: 500,
+                    fontFamily: 'var(--font-mono)',
+                    fontVariantNumeric: 'tabular-nums',
+                    backgroundColor: 'rgba(56, 189, 248, 0.14)',
                     color: 'var(--deck-a-primary, #38BDF8)',
-                    border: '1px solid var(--deck-a-primary, #38BDF8)',
-                    borderRadius: '12px'
+                    border: '1px solid rgba(56, 189, 248, 0.35)',
+                    borderRadius: '6px'
                   }}
                 >
-                  Mixing Live ({Math.round(progress * 100)}%)
+                  Mixing live ({Math.round(progress * 100)}%)
                 </span>
               )}
             </h3>
@@ -221,11 +220,9 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
               <span
                 style={{
                   fontSize: '11px',
-                  fontWeight: 800,
+                  fontWeight: 500,
                   fontFamily: 'var(--font-mono)',
-                  letterSpacing: '0.06em',
                   color: 'var(--deck-a-primary, #38BDF8)',
-                  textTransform: 'uppercase',
                   width: '56px',
                   flexShrink: 0
                 }}
@@ -389,11 +386,9 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
               <span
                 style={{
                   fontSize: '11px',
-                  fontWeight: 800,
+                  fontWeight: 500,
                   fontFamily: 'var(--font-mono)',
-                  letterSpacing: '0.06em',
                   color: 'var(--deck-b-primary, #FB7185)',
-                  textTransform: 'uppercase',
                   width: '56px',
                   flexShrink: 0
                 }}
@@ -557,15 +552,13 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
           <div style={{ flex: 1 }}>
             <div
               style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
+                fontSize: '12px',
+                fontWeight: 500,
                 color: 'var(--deck-a-primary, #38BDF8)',
                 marginBottom: '4px'
               }}
             >
-              Plan Analysis • {plan.family.replace('_', ' ').toUpperCase()} ({plan.timing.durationBars} Bars)
+              Plan analysis · {plan.family.replace('_', ' ')} ({plan.timing.durationBars} bars)
             </div>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.5' }}>
               {plan.explanation}
@@ -578,14 +571,12 @@ export const TransitionWorkspace: React.FC<TransitionWorkspaceProps> = ({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <span
           style={{
-            fontSize: '10px',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-            color: 'var(--text-muted, #64748B)'
+            fontSize: '12px',
+            fontWeight: 500,
+            color: 'var(--text-muted)'
           }}
         >
-          Transition Style Family
+          Transition style family
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {FAMILIES.map((fam) => {

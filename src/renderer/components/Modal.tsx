@@ -42,8 +42,7 @@ export const Modal: React.FC<ModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(8px)',
+        backgroundColor: 'rgba(8, 8, 9, 0.85)',
         padding: '16px'
       }}
       onClick={(e) => {
@@ -79,7 +78,7 @@ export const Modal: React.FC<ModalProps> = ({
             style={{
               fontFamily: 'var(--font-display)',
               fontSize: '16px',
-              fontWeight: 700,
+              fontWeight: 500,
               color: 'var(--text-primary)'
             }}
           >

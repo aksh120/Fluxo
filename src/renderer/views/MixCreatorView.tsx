@@ -431,7 +431,7 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
             phase: 'complete',
             progress: 1.0,
             percentage: 100,
-            statusMessage: 'Export complete!',
+            statusMessage: 'Export complete',
             elapsedSeconds: 4
           });
         } else {
@@ -669,9 +669,9 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
-          background: 'linear-gradient(180deg, rgba(16, 23, 38, 0.7) 0%, rgba(11, 15, 25, 0.95) 100%)',
+          backgroundColor: 'var(--bg-secondary)',
           borderRadius: '12px',
-          border: '1px solid var(--border-glass)'
+          border: '1px solid var(--border-default)'
         }}
       >
         {project.tracks.length === 0 ? (
@@ -910,8 +910,7 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(5, 8, 16, 0.85)',
-            backdropFilter: 'blur(6px)',
+            backgroundColor: 'rgba(8, 8, 9, 0.85)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -943,8 +942,8 @@ export const MixCreatorView: React.FC<MixCreatorViewProps> = ({ libraryTracks = 
                 borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
               }}
             >
-              <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                Select Track to Add to Timeline
+              <h3 style={{ fontSize: '15px', fontWeight: 500, margin: 0, color: 'var(--text-primary)' }}>
+                Select track to add to timeline
               </h3>
               <Button variant="ghost" size="sm" onClick={() => setIsAddTrackOpen(false)}>
                 Cancel

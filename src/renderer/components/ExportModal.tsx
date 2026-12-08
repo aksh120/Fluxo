@@ -93,8 +93,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(5, 8, 16, 0.85)',
-        backdropFilter: 'blur(8px)',
+        backgroundColor: 'rgba(8, 8, 9, 0.85)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -109,9 +108,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           width: '100%',
           maxWidth: '580px',
           backgroundColor: 'var(--bg-elevated)',
-          border: '1px solid var(--border-glass-hover)',
+          border: '1px solid var(--border-default)',
           borderRadius: '16px',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(79, 172, 254, 0.1)',
+          boxShadow: 'var(--shadow-lg)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden'
@@ -133,18 +132,19 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 width: '34px',
                 height: '34px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, var(--accent-indigo) 0%, var(--accent-cyan) 100%)',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-default)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#fff'
+                color: 'var(--accent-cyan)'
               }}
             >
-              <Download size={18} />
+              <Download size={16} strokeWidth={1.5} />
             </div>
             <div>
-              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                Export Master Mix Audio
+              <h3 style={{ fontSize: '16px', fontWeight: 500, margin: 0, color: 'var(--text-primary)' }}>
+                Export master mix audio
               </h3>
               <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-secondary)' }}>
                 Faster-than-realtime offline mixdown with sample-accurate crossover curves
@@ -215,8 +215,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 <span
                   style={{
                     fontSize: '14px',
-                    fontWeight: 700,
+                    fontWeight: 500,
                     fontFamily: 'var(--font-mono)',
+                    fontVariantNumeric: 'tabular-nums',
                     color: 'var(--accent-cyan)'
                   }}
                 >
@@ -238,10 +239,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   style={{
                     height: '100%',
                     width: `${progress?.percentage || 0}%`,
-                    background: 'linear-gradient(90deg, var(--accent-indigo) 0%, var(--accent-cyan) 100%)',
+                    background: 'var(--accent-cyan)',
                     borderRadius: '4px',
-                    transition: 'width 0.2s ease',
-                    boxShadow: '0 0 12px rgba(79, 172, 254, 0.5)'
+                    transition: 'width 0.2s ease'
                   }}
                 />
               </div>
@@ -273,8 +273,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <CheckCircle2 size={22} color="#22C55E" />
-                <span style={{ fontSize: '14px', fontWeight: 700, color: '#22C55E' }}>
-                  Export Finished Successfully!
+                <span style={{ fontSize: '14px', fontWeight: 500, color: '#22C55E' }}>
+                  Export finished
                 </span>
               </div>
 
@@ -340,7 +340,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       textAlign: 'left'
                     }}
                   >
-                    <div style={{ fontWeight: 700, fontSize: '13px' }}>MP3</div>
+                    <div style={{ fontWeight: 500, fontSize: '13px' }}>MP3</div>
                     <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>320 kbps CBR High Quality</div>
                   </button>
 
@@ -356,7 +356,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       textAlign: 'left'
                     }}
                   >
-                    <div style={{ fontWeight: 700, fontSize: '13px' }}>FLAC</div>
+                    <div style={{ fontWeight: 500, fontSize: '13px' }}>FLAC</div>
                     <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Lossless Compressed Studio</div>
                   </button>
 
@@ -372,7 +372,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       textAlign: 'left'
                     }}
                   >
-                    <div style={{ fontWeight: 700, fontSize: '13px' }}>WAV</div>
+                    <div style={{ fontWeight: 500, fontSize: '13px' }}>WAV</div>
                     <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>16-bit PCM Uncompressed</div>
                   </button>
                 </div>

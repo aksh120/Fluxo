@@ -6,16 +6,19 @@
  */
 
 :root {
-  /* Foundations - Club Booth CDJ Hardware (Pioneer / Allen & Heath Standard) */
-  --bg-primary: #080809;          /* Deep anti-halation carbon black */
-  --bg-secondary: #111113;        /* Deck & mixer panels base */
-  --bg-tertiary: #19191C;         /* Channel strips, slots & cards */
-  --bg-surface: #19191C;          /* Default surface */
-  --bg-surface-hover: #202024;    /* Surface hover state */
-  --bg-elevated: #242429;         /* Elevated popovers, flyouts & modals */
-  --bg-card: #19191C;
-  --bg-card-hover: #202024;
-  --bg-input: #0D0D0F;            /* Recessed tactile inputs */
+  /* Foundations - Precision Studio Console */
+  --bg-primary: #09090B;          /* Deep matte chassis */
+  --bg-secondary: #0F0F12;        /* Console bays & sidebars */
+  --bg-tertiary: #16161A;         /* Channel strips, slots & cards */
+  --bg-surface: #16161A;          /* Default raised module */
+  --bg-surface-hover: #1D1D22;    /* Module hover state */
+  --bg-elevated: #222228;         /* Popovers, flyouts & modals */
+  --bg-card: #16161A;
+  --bg-card-hover: #1D1D22;
+  --bg-input: #070709;            /* Recessed tactile inputs */
+  --surface-well: #060608;        /* Recessed OLED/LCD instrument well */
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75);
   
   /* Solid Hardware-Grade Panels (replaces blurry glassmorphic slop) */
   --glass-base: #111113;
@@ -25,11 +28,12 @@
   --glass-blur: none;
   --glass-blur-sm: none;
 
-  /* Crisp, Disciplined Hardware Borders */
-  --border-subtle: #1E1E22;
-  --border-default: #26262B;
-  --border-glass: #26262B;
-  --border-glass-hover: #3E3E46;
+  /* Quiet Hairline Borders (primary text at 8-14% opacity) */
+  --border-subtle: rgba(244, 244, 246, 0.06);
+  --border-default: rgba(244, 244, 246, 0.08);
+  --border-glass: rgba(244, 244, 246, 0.08);
+  --border-glass-hover: rgba(244, 244, 246, 0.14);
+  --border-hover: rgba(244, 244, 246, 0.14);
   --border-focus: #38BDF8;
 
   /* Functional DJ Brand & Signaling Accents */
@@ -40,10 +44,10 @@
   --accent-emerald: #22C55E;      /* Club Emerald Green (PLAY / Active) */
   --accent-rose: #EF4444;         /* Error / Emergency Stop */
 
-  /* Disciplined Functional Gradients */
-  --gradient-brand: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
-  --gradient-cyan: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
-  --gradient-magenta: linear-gradient(135deg, #FB7185 0%, #E11D48 100%);
+  /* Solid Accents (no hue-to-hue gradients) */
+  --gradient-brand: #22C55E;
+  --gradient-cyan: #38BDF8;
+  --gradient-magenta: #FB7185;
   --gradient-glass: none;
 
   /* Virtual Deck Specialized Colors (Deck A: Sky Blue / Deck B: Coral Rose) */
@@ -65,7 +69,7 @@
 
   /* Typography Fonts */
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Outfit', 'Inter', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 
   /* Strict Spacing Scale (4/8-point rhythm) */

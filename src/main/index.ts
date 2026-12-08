@@ -53,7 +53,9 @@ function createWindow(): void {
   // Load dev server URL or production index.html
   if (isDev && process.env['VITE_DEV_SERVER_URL']) {
     mainWindow.loadURL(process.env['VITE_DEV_SERVER_URL']);
-    mainWindow.webContents.openDevTools({ mode: 'detach' });
+    if (process.env['OPEN_DEVTOOLS'] === '1') {
+      mainWindow.webContents.openDevTools({ mode: 'detach' });
+    }
   } else {
     mainWindow.loadFile(path.join(__dirname, '../../dist/index.html'));
   }

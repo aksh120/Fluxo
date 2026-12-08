@@ -78,37 +78,47 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
+    let animId: number | null = null;
     let phase = 0;
+    let lastDrawTime = 0;
+    let barGradient: CanvasGradient | null = null;
 
-    const render = () => {
+    const drawFrame = () => {
       const width = canvas.width;
       const height = canvas.height;
-      if (width === 0 || height === 0) return;
+      if (width === 0 || height === 0 || typeof ctx.arc !== 'function') return;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Pulsing energy rings based on playhead & play state
+      // Subtle energy rings based on playhead & play state
       const centerX = width * 0.5;
       const centerY = height * 0.45;
       const baseRadius = Math.min(width, height) * 0.22;
-      const pulseSpeed = isPlaying ? 0.05 : 0.01;
-      phase += pulseSpeed;
+      if (isPlaying) {
+        phase += 0.04;
+      }
 
       const ringCount = 5;
       for (let i = 0; i < ringCount; i++) {
         const ringPhase = phase + i * 0.8;
         const radius = baseRadius + Math.sin(ringPhase) * 24 + i * 45;
-        const alpha = Math.max(0.02, 0.18 - i * 0.035);
+        const alpha = Math.max(0.02, 0.16 - i * 0.03);
 
         ctx.beginPath();
         ctx.arc(centerX, centerY, Math.max(10, radius), 0, Math.PI * 2);
-        ctx.strokeStyle = i % 2 === 0 ? `rgba(0, 242, 254, ${alpha})` : `rgba(254, 9, 121, ${alpha})`;
+        ctx.strokeStyle = i % 2 === 0 ? `rgba(56, 189, 248, ${alpha})` : `rgba(251, 113, 133, ${alpha})`;
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
 
-      // Energy spectrum wave bars at bottom
+      // Energy spectrum wave bars at bottom (reuse single gradient)
+      if (!barGradient) {
+        barGradient = ctx.createLinearGradient(0, height - 70, 0, height);
+        barGradient.addColorStop(0, 'rgba(56, 189, 248, 0.3)');
+        barGradient.addColorStop(1, 'rgba(251, 113, 133, 0.04)');
+      }
+      ctx.fillStyle = barGradient;
+
       const barCount = 48;
       const barWidth = width / barCount;
       for (let b = 0; b < barCount; b++) {
@@ -120,14 +130,15 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
         const x = b * barWidth;
         const y = height - barHeight;
 
-        const grad = ctx.createLinearGradient(x, y, x, height);
-        grad.addColorStop(0, 'rgba(0, 242, 254, 0.35)');
-        grad.addColorStop(1, 'rgba(254, 9, 121, 0.05)');
-
-        ctx.fillStyle = grad;
         ctx.fillRect(x + 1, y, Math.max(1, barWidth - 2), barHeight);
       }
+    };
 
+    const render = (now: number) => {
+      if (now - lastDrawTime >= 32) {
+        lastDrawTime = now;
+        drawFrame();
+      }
       animId = requestAnimationFrame(render);
     };
 
@@ -135,16 +146,21 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
       if (canvas) {
         canvas.width = canvas.parentElement?.clientWidth || 800;
         canvas.height = canvas.parentElement?.clientHeight || 600;
+        barGradient = null;
+        drawFrame();
       }
     };
 
     handleResize();
     window.addEventListener('resize', handleResize);
-    animId = requestAnimationFrame(render);
+
+    if (isPlaying) {
+      animId = requestAnimationFrame(render);
+    }
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      cancelAnimationFrame(animId);
+      if (animId !== null) cancelAnimationFrame(animId);
     };
   }, [isPlaying]);
 
@@ -247,16 +263,15 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
                 width: '64px',
                 height: '64px',
                 borderRadius: '50%',
-                backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                border: '2px solid var(--accent-cyan)',
+                backgroundColor: 'var(--bg-input)',
+                border: '1px solid var(--border-default)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: isPlaying ? '0 0 20px rgba(0, 242, 254, 0.4)' : 'none',
-                animation: isPlaying ? 'spin 6s linear infinite' : 'none'
+                animation: isPlaying ? 'spinRecord 6s linear infinite' : 'none'
               }}
             >
-              <Disc3 size={32} color={isTransitioning ? 'var(--accent-magenta)' : 'var(--accent-cyan)'} />
+              <Disc3 size={28} strokeWidth={1.5} color={isTransitioning ? 'var(--accent-magenta)' : 'var(--accent-cyan)'} />
             </div>
 
             <div>
@@ -264,19 +279,17 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '8px',
                   color: isTransitioning ? 'var(--accent-magenta)' : 'var(--accent-cyan)',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
+                  fontSize: '12px',
+                  fontWeight: 500,
                   marginBottom: '4px'
                 }}
               >
-                <Radio size={13} className={isPlaying ? 'pulse-beat' : ''} />
+                <Radio size={14} strokeWidth={1.5} />
                 <span>
                   AUTONOMOUS PARTY DJ ACTIVE
-                  {isTransitioning ? ' • TRANSITIONING' : !isPlaying ? ' • STANDBY' : ''}
+                  {isTransitioning ? ' · Transitioning' : !isPlaying ? ' · Standby' : ''}
                 </span>
               </div>
 
@@ -284,7 +297,7 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
                 className="display-title"
                 style={{
                   fontSize: '24px',
-                  fontWeight: 800,
+                  fontWeight: 500,
                   color: 'var(--text-primary)',
                   marginBottom: '4px',
                   whiteSpace: 'nowrap',
@@ -362,14 +375,12 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
               size="lg"
               onClick={onTriggerTransition}
               disabled={isTransitioning}
-              leftIcon={<Zap size={18} className={isTransitioning ? 'pulse-beat' : ''} />}
+              leftIcon={<Zap size={16} strokeWidth={1.5} />}
               style={{
-                boxShadow: isTransitioning ? '0 0 25px rgba(254, 9, 121, 0.6)' : 'var(--shadow-glow-cyan)',
-                fontWeight: 800,
-                letterSpacing: '0.05em'
+                fontWeight: 500
               }}
             >
-              {isTransitioning ? 'MIXING NOW...' : 'MIX NOW'}
+              {isTransitioning ? 'Mixing...' : 'Mix now'}
             </Button>
 
             {/* Fullscreen Toggle */}
@@ -417,29 +428,25 @@ export const PartyModeView: React.FC<PartyModeViewProps> = ({
                   padding: '18px',
                   cursor: 'pointer',
                   position: 'relative',
-                  borderColor: isSelected ? 'var(--accent-cyan)' : 'var(--border-glass)',
-                  boxShadow: isSelected ? 'var(--shadow-glow-cyan)' : 'var(--shadow-sm)',
-                  background: isSelected
-                    ? 'linear-gradient(135deg, rgba(0, 242, 254, 0.08), transparent 70%), var(--glass-card)'
-                    : 'var(--glass-card)'
+                  borderColor: isSelected ? 'var(--accent-cyan)' : 'var(--border-default)',
+                  backgroundColor: isSelected ? 'var(--bg-elevated)' : 'var(--bg-surface)'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: isSelected ? 'var(--accent-cyan)' : 'var(--text-primary)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: isSelected ? 'var(--accent-cyan)' : 'var(--text-primary)' }}>
                     {v.icon}
-                    <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '14px' }}>
+                    <span style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '14px' }}>
                       {v.name}
                     </span>
                   </div>
                   {isSelected && (
                     <span
                       style={{
-                        fontSize: '10px',
-                        fontWeight: 800,
-                        textTransform: 'uppercase',
+                        fontSize: '11px',
+                        fontWeight: 500,
                         color: 'var(--accent-cyan)',
-                        border: '1px solid var(--accent-cyan)',
-                        padding: '1px 6px',
+                        border: '1px solid rgba(56, 189, 248, 0.35)',
+                        padding: '2px 8px',
                         borderRadius: 'var(--radius-xs)'
                       }}
                     >

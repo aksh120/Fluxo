@@ -116,13 +116,17 @@ describe('Phase 2 Desktop Layout & Navigation Tests', () => {
 
     expect(screen.getByTestId('app-sidebar')).toBeDefined();
 
-    const partyBtn = screen.getByRole('button', { name: /party mode/i });
-    fireEvent.click(partyBtn);
-    expect(handleViewChange).toHaveBeenCalledWith('party');
+    const autoDjBtn = screen.getByRole('button', { name: /auto dj/i });
+    fireEvent.click(autoDjBtn);
+    expect(handleViewChange).toHaveBeenCalledWith('autopilot');
 
     const studioBtn = screen.getByRole('button', { name: /dj studio/i });
     fireEvent.click(studioBtn);
     expect(handleViewChange).toHaveBeenCalledWith('studio');
+
+    // Consolidated modes are not shown separately
+    expect(screen.queryByRole('button', { name: /party mode/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /beginner player/i })).toBeNull();
 
     // Collapse toggle
     const collapseBtn = screen.getByRole('button', { name: /collapse sidebar/i });
@@ -187,10 +191,10 @@ describe('Phase 2 Desktop Layout & Navigation Tests', () => {
     expect(screen.getByPlaceholderText(/search tracks, artists, albums/i)).toBeDefined();
     expect(screen.getByText(/Your Music Library is Empty/i)).toBeDefined();
 
-    // Switch to Party Mode
-    const partyNav = screen.getByRole('button', { name: /party mode/i });
-    fireEvent.click(partyNav);
-    expect(screen.getByText(/autonomous party dj active/i)).toBeDefined();
+    // Switch to Auto DJ (consolidated Autopilot + Party + Beginner)
+    const autoDjNav = screen.getByRole('button', { name: /auto dj/i });
+    fireEvent.click(autoDjNav);
+    expect(screen.getByText(/FLUXO AUTOPILOT/i)).toBeDefined();
 
     // Switch to DJ Studio
     const studioNav = screen.getByRole('button', { name: /dj studio/i });
@@ -199,13 +203,9 @@ describe('Phase 2 Desktop Layout & Navigation Tests', () => {
     expect(screen.getByText('DECK B')).toBeDefined();
     expect(screen.getByText('CROSSFADER')).toBeDefined();
 
-    // Switch to Beginner Player
-    const beginnerNav = screen.getByRole('button', { name: /beginner player/i });
-    fireEvent.click(beginnerNav);
-    expect(screen.getByText(/MIX VIBE:/i)).toBeDefined();
-    expect(screen.getByText(/NOW PLAYING/i)).toBeDefined();
-
-    // Mix Creator & Offline Audio Export system is hidden for now
+    // Consolidated & hidden modes are not shown in sidebar
+    expect(screen.queryByRole('button', { name: /party mode/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /beginner player/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /mix creator/i })).toBeNull();
 
     // Switch to YouTube Extractor
@@ -222,10 +222,10 @@ describe('Phase 2 Desktop Layout & Navigation Tests', () => {
   it('shows confirmation popup when trying to exit a tab while music is actively playing and stops playback upon confirmation', async () => {
     render(<App />);
 
-    // Switch to Beginner Player first
-    const beginnerNav = screen.getByRole('button', { name: /beginner player/i });
-    fireEvent.click(beginnerNav);
-    expect(screen.getByText(/MIX VIBE:/i)).toBeDefined();
+    // Switch to Auto DJ first
+    const autoDjNav = screen.getByRole('button', { name: /auto dj/i });
+    fireEvent.click(autoDjNav);
+    expect(screen.getByText(/FLUXO AUTOPILOT/i)).toBeDefined();
 
     // Load track and start playback on Deck A
     const engine = (window as any).__fluxoAudioEngine;
@@ -247,15 +247,15 @@ describe('Phase 2 Desktop Layout & Navigation Tests', () => {
 
     // Confirmation modal MUST appear
     expect(screen.getByTestId('tab-switch-confirm-modal')).toBeDefined();
-    expect(screen.getByText(/Exit Beginner Player & Stop Playback\?/i)).toBeDefined();
+    expect(screen.getByText(/Exit Auto DJ & Stop Playback\?/i)).toBeDefined();
 
     // User chooses to stay: "Keep Playing"
     const cancelBtn = screen.getByTestId('tab-switch-cancel-btn');
     fireEvent.click(cancelBtn);
 
-    // Modal closes and user remains on Beginner Player
+    // Modal closes and user remains on Auto DJ
     expect(screen.queryByTestId('tab-switch-confirm-modal')).toBeNull();
-    expect(screen.getByText(/MIX VIBE:/i)).toBeDefined();
+    expect(screen.getByText(/FLUXO AUTOPILOT/i)).toBeDefined();
 
     // Try navigating again to DJ Studio
     fireEvent.click(studioNav);

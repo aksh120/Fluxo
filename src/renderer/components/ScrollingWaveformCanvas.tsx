@@ -30,6 +30,28 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
   onSeekDeckB
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const propsRef = useRef({
+    deckA,
+    deckB,
+    waveformA,
+    waveformB,
+    beatGridA,
+    beatGridB,
+    transitionMarker,
+    pixelsPerSecond
+  });
+  propsRef.current = {
+    deckA,
+    deckB,
+    waveformA,
+    waveformB,
+    beatGridA,
+    beatGridB,
+    transitionMarker,
+    pixelsPerSecond
+  };
+
+  const isPlaying = deckA.isPlaying || deckB.isPlaying;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -38,9 +60,22 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
+    let animId: number | null = null;
+    let lastDrawTime = 0;
 
-    const render = () => {
+    const drawFrame = () => {
+      if (typeof ctx.moveTo !== 'function') return;
+      const {
+        deckA: dA,
+        deckB: dB,
+        waveformA: wA,
+        waveformB: wB,
+        beatGridA: bgA,
+        beatGridB: bgB,
+        transitionMarker: tMarker,
+        pixelsPerSecond: pps
+      } = propsRef.current;
+
       const width = canvas.width;
       const h = canvas.height;
       const halfH = h / 2;
@@ -58,46 +93,40 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
       ctx.lineTo(width, halfH);
       ctx.stroke();
 
-      // ==========================================
       // 1. Render Deck A Waveform (Top Half)
-      // ==========================================
       renderDeckWaveform(
         ctx,
-        deckA,
-        waveformA,
-        beatGridA,
+        dA,
+        wA,
+        bgA,
         0,
         halfH,
         playheadX,
-        pixelsPerSecond,
+        pps,
         '#38BDF8',
         'rgba(56, 189, 248, 0.4)',
         'rgba(56, 189, 248, 0.12)'
       );
 
-      // ==========================================
       // 2. Render Deck B Waveform (Bottom Half)
-      // ==========================================
       renderDeckWaveform(
         ctx,
-        deckB,
-        waveformB,
-        beatGridB,
+        dB,
+        wB,
+        bgB,
         halfH,
         halfH,
         playheadX,
-        pixelsPerSecond,
+        pps,
         '#FB7185',
         'rgba(251, 113, 133, 0.4)',
         'rgba(251, 113, 133, 0.12)'
       );
 
-      // ==========================================
       // 3. Render Transition Marker Zone if present
-      // ==========================================
-      if (transitionMarker && deckA.isPlaying) {
-        const transStartX = playheadX + (transitionMarker.startSec - deckA.currentTime) * pixelsPerSecond;
-        const transEndX = playheadX + (transitionMarker.endSec - deckA.currentTime) * pixelsPerSecond;
+      if (tMarker && dA.isPlaying) {
+        const transStartX = playheadX + (tMarker.startSec - dA.currentTime) * pps;
+        const transEndX = playheadX + (tMarker.endSec - dA.currentTime) * pps;
         if (transEndX > 0 && transStartX < width) {
           ctx.fillStyle = 'rgba(34, 197, 94, 0.18)';
           ctx.fillRect(Math.max(0, transStartX), 0, transEndX - transStartX, h);
@@ -108,25 +137,43 @@ export const ScrollingWaveformCanvas: React.FC<ScrollingWaveformCanvasProps> = (
         }
       }
 
-      // ==========================================
-      // 4. Center Playhead (Vertical Glowing Line)
-      // ==========================================
-      ctx.shadowColor = '#38BDF8';
-      ctx.shadowBlur = 8;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
+      // 4. Center Playhead (crisp line without expensive software shadowBlur)
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(playheadX, 0);
       ctx.lineTo(playheadX, h);
       ctx.stroke();
-      ctx.shadowBlur = 0; // Reset shadow
 
-      animId = requestAnimationFrame(render);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(playheadX, 0);
+      ctx.lineTo(playheadX, h);
+      ctx.stroke();
     };
 
-    animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
-  }, [deckA, deckB, waveformA, waveformB, beatGridA, beatGridB, transitionMarker, pixelsPerSecond]);
+    // Always draw once immediately for current props
+    drawFrame();
+
+    if (!isPlaying) {
+      return;
+    }
+
+    const loop = (now: number) => {
+      // Cap at ~30fps to save CPU/GPU while keeping waveform scrolling smooth
+      if (now - lastDrawTime >= 32) {
+        lastDrawTime = now;
+        drawFrame();
+      }
+      animId = requestAnimationFrame(loop);
+    };
+
+    animId = requestAnimationFrame(loop);
+    return () => {
+      if (animId !== null) cancelAnimationFrame(animId);
+    };
+  }, [isPlaying, deckA.currentTime, deckB.currentTime, waveformA, waveformB, beatGridA, beatGridB, transitionMarker, pixelsPerSecond]);
 
   const renderDeckWaveform = (
     ctx: CanvasRenderingContext2D,

@@ -35,9 +35,9 @@ export const EffectControls: React.FC<EffectControlsProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <Waves size={13} color="var(--accent-cyan)" />
-          <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
-            DSP EFFECTS
+          <Waves size={14} strokeWidth={1.5} color="var(--text-secondary)" />
+          <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)' }}>
+            DSP effects
           </span>
         </div>
         <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
@@ -59,16 +59,17 @@ export const EffectControls: React.FC<EffectControlsProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)' }}>ECHO / DELAY</span>
+            <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)' }}>ECHO / DELAY</span>
             <span
               style={{
-                fontSize: '9px',
+                fontSize: '11px',
                 fontFamily: 'var(--font-mono)',
-                fontWeight: 700,
+                fontVariantNumeric: 'tabular-nums',
+                fontWeight: 500,
                 color: effectsState.echoEnabled ? accentColor : 'var(--text-muted)'
               }}
             >
-              {effectsState.echoEnabled ? `${Math.round(effectsState.echoMix * 100)}% WET` : 'OFF'}
+              {effectsState.echoEnabled ? `${Math.round(effectsState.echoMix * 100)}% wet` : 'Off'}
             </span>
           </div>
 

@@ -188,11 +188,11 @@ export const BeginnerView: React.FC<BeginnerViewProps> = ({
                 gap: '8px'
               }}
             >
-              <Zap size={32} color="var(--accent-cyan)" className="pulse-indicator" />
-              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '14px', color: 'var(--accent-cyan)' }}>
-                CROSSOVER IN PROGRESS
+              <Zap size={24} strokeWidth={1.5} color="var(--accent-cyan)" />
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '14px', color: 'var(--accent-cyan)' }}>
+                Crossover in progress
               </span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-secondary)' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: '12px', color: 'var(--text-secondary)' }}>
                 {Math.round(transitionProgress * 100)}%
               </span>
             </div>
@@ -215,7 +215,7 @@ export const BeginnerView: React.FC<BeginnerViewProps> = ({
               style={{
                 fontFamily: 'var(--font-display)',
                 fontSize: '28px',
-                fontWeight: 800,
+                fontWeight: 500,
                 lineHeight: 1.2,
                 color: 'var(--text-primary)',
                 marginBottom: '4px'
@@ -247,7 +247,7 @@ export const BeginnerView: React.FC<BeginnerViewProps> = ({
                 }}
               />
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-muted)' }}>
               <span>{formatTime(activeDeck.currentTime)}</span>
               <span>{formatTime(activeDeck.duration)}</span>
             </div>
@@ -268,10 +268,10 @@ export const BeginnerView: React.FC<BeginnerViewProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <Disc size={18} color="var(--accent-cyan)" />
               <div>
-                <span style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--text-muted)', display: 'block', fontWeight: 600 }}>
-                  UP NEXT IN QUEUE
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', fontWeight: 500 }}>
+                  Up next
                 </span>
-                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>
                   {nextTrack?.title || standbyDeck.currentTrack?.title || 'No upcoming track in queue'}
                 </span>
               </div>
@@ -293,15 +293,14 @@ export const BeginnerView: React.FC<BeginnerViewProps> = ({
               size="lg"
               disabled={isTransitionActive}
               onClick={() => onTriggerTransition(selectedStyle)}
-              leftIcon={<Zap size={18} />}
+              leftIcon={<Zap size={16} strokeWidth={1.5} />}
               style={{
                 flex: 1,
-                boxShadow: 'var(--shadow-glow-cyan)',
                 fontSize: '14px',
-                fontWeight: 700
+                fontWeight: 500
               }}
             >
-              {isTransitionActive ? 'TRANSITIONING...' : 'TRANSITION NOW'}
+              {isTransitionActive ? 'Transitioning...' : 'Transition now'}
             </Button>
 
             {/* Transition Style Selector */}

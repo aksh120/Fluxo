@@ -250,35 +250,32 @@ export const StudioView: React.FC<StudioViewProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '10px 16px',
-          backgroundColor: 'rgba(15, 23, 42, 0.85)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 'var(--radius-lg)',
-          backdropFilter: 'blur(16px)'
+          padding: '12px 16px',
+          backgroundColor: 'var(--bg-secondary)',
+          border: '1px solid var(--border-default)',
+          borderRadius: 'var(--radius-lg)'
         }}
       >
-        {/* Session Name & Live Glow */}
+        {/* Session Name & Live Indicator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span
               style={{
-                width: '10px',
-                height: '10px',
+                width: '8px',
+                height: '8px',
                 borderRadius: '50%',
-                backgroundColor: 'var(--deck-a-primary)',
-                boxShadow: '0 0 10px var(--deck-a-primary)'
+                backgroundColor: 'var(--deck-a-primary)'
               }}
             />
             <span
               style={{
                 fontFamily: 'var(--font-display)',
-                fontWeight: 800,
+                fontWeight: 500,
                 fontSize: '14px',
-                letterSpacing: '0.08em',
-                color: '#ffffff'
+                color: 'var(--text-primary)'
               }}
             >
-              LIVE AI DJ STUDIO
+              Live DJ Studio
             </span>
           </div>
 
@@ -286,10 +283,10 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <div
             style={{
               display: 'flex',
-              backgroundColor: 'rgba(0, 0, 0, 0.4)',
-              padding: '3px',
+              backgroundColor: 'var(--bg-input)',
+              padding: '4px',
               borderRadius: '8px',
-              border: '1px solid rgba(255, 255, 255, 0.08)'
+              border: '1px solid var(--border-default)'
             }}
           >
             {(['automatic', 'assisted', 'manual'] as DjOperatingMode[]).map((mode) => (
@@ -297,16 +294,15 @@ export const StudioView: React.FC<StudioViewProps> = ({
                 key={mode}
                 onClick={() => setDjMode(mode)}
                 style={{
-                  padding: '4px 10px',
+                  padding: '4px 12px',
                   borderRadius: '6px',
                   border: 'none',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
+                  fontSize: '12px',
+                  fontWeight: 500,
                   cursor: 'pointer',
                   backgroundColor: djMode === mode ? 'var(--deck-a-primary)' : 'transparent',
                   color: djMode === mode ? 'var(--bg-primary)' : 'var(--text-muted)',
-                  transition: 'all 0.15s ease'
+                  transition: 'background-color 120ms ease, color 120ms ease'
                 }}
               >
                 {mode === 'automatic' ? 'Auto DJ' : mode === 'assisted' ? 'Assisted' : 'Manual'}
@@ -388,16 +384,16 @@ export const StudioView: React.FC<StudioViewProps> = ({
               gap: '6px',
               padding: '6px 12px',
               borderRadius: '8px',
-              border: isLibraryOpen ? '1px solid var(--deck-a-primary)' : '1px solid var(--border-subtle)',
-              backgroundColor: isLibraryOpen ? 'rgba(0, 242, 254, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-              color: isLibraryOpen ? 'var(--deck-a-primary)' : '#ffffff',
+              border: isLibraryOpen ? '1px solid var(--deck-a-border)' : '1px solid var(--border-default)',
+              backgroundColor: isLibraryOpen ? 'var(--deck-a-bg)' : 'var(--bg-surface)',
+              color: isLibraryOpen ? 'var(--deck-a-primary)' : 'var(--text-primary)',
               fontSize: '12px',
-              fontWeight: 700,
+              fontWeight: 500,
               cursor: 'pointer',
-              transition: 'all 0.15s ease'
+              transition: 'background-color 120ms ease, border-color 120ms ease, color 120ms ease'
             }}
           >
-            <Music size={14} />
+            <Music size={14} strokeWidth={1.5} />
             <span>Library ({libraryTracks.length})</span>
           </button>
         </div>
@@ -417,14 +413,16 @@ export const StudioView: React.FC<StudioViewProps> = ({
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: '14px', minWidth: 0, overflowY: 'auto' }}>
-          {/* 1. Full-Width 60 FPS Scrolling Waveform Canvas (Stacked Deck A & B) */}
-          <ScrollingWaveformCanvas
-            deckA={deckA}
-            deckB={deckB}
-            height={140}
-            onSeekDeckA={onSeekDeckA}
-            onSeekDeckB={onSeekDeckB}
-          />
+          {/* 1. Full-Width Scrolling Waveform Canvas (Stacked Deck A & B) */}
+          <div className="oled-well" style={{ borderRadius: '10px', overflow: 'hidden', flexShrink: 0 }}>
+            <ScrollingWaveformCanvas
+              deckA={deckA}
+              deckB={deckB}
+              height={140}
+              onSeekDeckA={onSeekDeckA}
+              onSeekDeckB={onSeekDeckB}
+            />
+          </div>
 
           {/* 2. Dual Decks + Central Mixer Workspace */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 240px 1fr', gap: '14px', flexShrink: 0 }}>
@@ -448,8 +446,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
               <span
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
-                  fontSize: '18px',
+                  fontWeight: 600,
+                  fontSize: '16px',
                   color: 'var(--deck-a-primary)'
                 }}
               >
@@ -655,7 +653,11 @@ export const StudioView: React.FC<StudioViewProps> = ({
               size="md"
               onClick={() => onUpdateDeckA({ isPlaying: !deckA.isPlaying })}
               leftIcon={deckA.isPlaying ? <Pause size={16} /> : <Play size={16} />}
-              style={{ flex: 1, backgroundColor: deckA.isPlaying ? 'var(--deck-a-primary)' : undefined }}
+              style={
+                deckA.isPlaying
+                  ? { flex: 1, backgroundColor: 'var(--deck-a-primary)', color: '#09090B', borderColor: 'var(--deck-a-primary)' }
+                  : { flex: 1 }
+              }
             >
               {deckA.isPlaying ? 'PAUSE' : 'PLAY'}
             </Button>
@@ -830,9 +832,9 @@ export const StudioView: React.FC<StudioViewProps> = ({
           }}
         >
           {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Sliders size={16} color="var(--accent-cyan)" />
-            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '13px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Sliders size={16} strokeWidth={1.5} color="var(--text-secondary)" />
+            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '13px' }}>
               MASTER MIXER
             </span>
           </div>
@@ -856,8 +858,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   style={{
                     width: '100%',
                     height: `${deckA.isPlaying ? Math.min(100, deckA.volume * 90) : 0}%`,
-                    backgroundColor: 'var(--deck-a-primary)',
-                    boxShadow: '0 0 8px var(--deck-a-primary)'
+                    backgroundColor: 'var(--deck-a-primary)'
                   }}
                 />
               </div>
@@ -881,8 +882,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   style={{
                     width: '100%',
                     height: `${deckB.isPlaying ? Math.min(100, deckB.volume * 90) : 0}%`,
-                    backgroundColor: 'var(--deck-b-primary)',
-                    boxShadow: '0 0 8px var(--deck-b-primary)'
+                    backgroundColor: 'var(--deck-b-primary)'
                   }}
                 />
               </div>
@@ -921,16 +921,16 @@ export const StudioView: React.FC<StudioViewProps> = ({
               size="sm"
               disabled={isTransitionActive}
               onClick={() => onTriggerTransition && onTriggerTransition(selectedStyle)}
-              leftIcon={<Zap size={14} />}
-              style={{ width: '100%', boxShadow: 'var(--shadow-glow-cyan)' }}
+              leftIcon={<Zap size={14} strokeWidth={1.5} />}
+              style={{ width: '100%' }}
             >
-              {isTransitionActive ? 'MIXING...' : 'MIX NOW'}
+              {isTransitionActive ? 'Mixing...' : 'Mix now'}
             </Button>
           </div>
 
           {/* Master Crossfader with Instant Cut Snaps */}
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <span style={{ fontSize: '10px', fontFamily: 'var(--font-display)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
+          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--text-muted)' }}>
               CROSSFADER
             </span>
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
@@ -941,12 +941,12 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   background: 'none',
                   border: 'none',
                   color: crossfaderPos <= -0.9 ? 'var(--deck-a-primary)' : 'var(--text-muted)',
-                  fontSize: '10px',
-                  fontWeight: 700,
+                  fontSize: '11px',
+                  fontWeight: 500,
                   cursor: 'pointer'
                 }}
               >
-                ◀ DECK A
+                Deck A
               </button>
               <button
                 onClick={() => onCrossfaderChange(0.0)}
@@ -954,13 +954,13 @@ export const StudioView: React.FC<StudioViewProps> = ({
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: Math.abs(crossfaderPos) < 0.1 ? '#ffffff' : 'var(--text-muted)',
-                  fontSize: '10px',
-                  fontWeight: 700,
+                  color: Math.abs(crossfaderPos) < 0.1 ? 'var(--text-primary)' : 'var(--text-muted)',
+                  fontSize: '11px',
+                  fontWeight: 500,
                   cursor: 'pointer'
                 }}
               >
-                CENTER
+                Center
               </button>
               <button
                 onClick={() => onCrossfaderChange(1.0)}
@@ -969,12 +969,12 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   background: 'none',
                   border: 'none',
                   color: crossfaderPos >= 0.9 ? 'var(--deck-b-primary)' : 'var(--text-muted)',
-                  fontSize: '10px',
-                  fontWeight: 700,
+                  fontSize: '11px',
+                  fontWeight: 500,
                   cursor: 'pointer'
                 }}
               >
-                DECK B ▶
+                Deck B
               </button>
             </div>
 
@@ -1009,8 +1009,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
               <span
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
-                  fontSize: '18px',
+                  fontWeight: 600,
+                  fontSize: '16px',
                   color: 'var(--deck-b-primary)'
                 }}
               >
@@ -1216,7 +1216,11 @@ export const StudioView: React.FC<StudioViewProps> = ({
               size="md"
               onClick={() => onUpdateDeckB({ isPlaying: !deckB.isPlaying })}
               leftIcon={deckB.isPlaying ? <Pause size={16} /> : <Play size={16} />}
-              style={{ flex: 1, backgroundColor: deckB.isPlaying ? 'var(--deck-b-primary)' : undefined }}
+              style={
+                deckB.isPlaying
+                  ? { flex: 1, backgroundColor: 'var(--deck-b-primary)', color: '#09090B', borderColor: 'var(--deck-b-primary)' }
+                  : { flex: 1 }
+              }
             >
               {deckB.isPlaying ? 'PAUSE' : 'PLAY'}
             </Button>

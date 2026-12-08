@@ -226,10 +226,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ platformInfo }) => {
       {/* Audio Hardware & Buffer Settings (P13-T001 & P13-T002) */}
       <div className="glass-panel" style={{ padding: '20px', borderRadius: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Volume2 size={20} color="var(--accent-cyan)" />
-            <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '15px', margin: 0 }}>
-              Audio Output Device & Buffer Tuning
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Volume2 size={18} strokeWidth={1.5} color="var(--text-secondary)" />
+            <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '15px', margin: 0 }}>
+              Audio output device & buffer tuning
             </h3>
           </div>
 
@@ -258,8 +258,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ platformInfo }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* WASAPI Device Selector */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '6px' }}>
-              WASAPI AUDIO OUTPUT DEVICE
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>
+              WASAPI audio output device
             </label>
             <select
               value={selectedDevice}
@@ -287,12 +287,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ platformInfo }) => {
 
           {/* Buffer Size & Latency Selector */}
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                AUDIO BUFFER SIZE
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)' }}>
+                Audio buffer size
               </label>
-              <span style={{ fontSize: '11px', color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)' }}>
-                Hardware Latency: ~{latencyMs} ms ({bufferSize} samples @ 44.1 kHz)
+              <span style={{ fontSize: '12px', color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
+                Hardware latency: ~{latencyMs} ms ({bufferSize} samples @ 44.1 kHz)
               </span>
             </div>
 
@@ -349,10 +349,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ platformInfo }) => {
       <div className="glass-panel" style={{ padding: '20px', borderRadius: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Keyboard size={20} color="var(--accent-indigo)" />
+            <Keyboard size={18} strokeWidth={1.5} color="var(--text-secondary)" />
             <div>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '15px', margin: 0 }}>
-                Global Keyboard Shortcuts & Accessibility
+              <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '15px', margin: 0 }}>
+                Global keyboard shortcuts & accessibility
               </h3>
               <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
                 Perform instant hands-free crossover mixes and trigger performance pads with hotkeys
@@ -395,9 +395,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ platformInfo }) => {
       <div className="glass-panel" style={{ padding: '20px', borderRadius: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <HardDrive size={20} color="var(--accent-indigo)" />
-            <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '15px', margin: 0 }}>
-              Local Disk Storage & Cache Manager
+            <HardDrive size={18} strokeWidth={1.5} color="var(--text-secondary)" />
+            <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '15px', margin: 0 }}>
+              Local disk storage & cache manager
             </h3>
           </div>
 
@@ -484,9 +484,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ platformInfo }) => {
       {/* System Diagnostics */}
       <div className="glass-panel" style={{ padding: '20px', borderRadius: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-          <Cpu size={20} color="var(--accent-emerald)" />
-          <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '15px', margin: 0 }}>
-            Host Runtime Diagnostics
+          <Cpu size={18} strokeWidth={1.5} color="var(--accent-emerald)" />
+          <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '15px', margin: 0 }}>
+            Host runtime diagnostics
           </h3>
         </div>
 

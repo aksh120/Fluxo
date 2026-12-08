@@ -40,59 +40,43 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
 
   const navSections: NavSection[] = [
     {
-      title: 'Music & Sources',
+      title: 'Music & sources',
       items: [
         {
           id: 'library',
           label: 'Music Library',
-          icon: <Music size={18} />,
+          icon: <Music size={16} strokeWidth={1.5} />,
           subtitle: 'Local audio files'
         },
         {
           id: 'youtube',
           label: 'YouTube Music',
-          icon: <Youtube size={18} color="#EF4444" />,
-          badge: 'STREAM',
+          icon: <Youtube size={16} strokeWidth={1.5} />,
           subtitle: 'Search & extract'
         }
       ]
     },
     {
-      title: 'DJ & Playback Modes',
+      title: 'DJ & playback',
       items: [
         {
           id: 'autopilot',
-          label: 'Autopilot',
-          icon: <Compass size={18} color="var(--accent-cyan)" />,
-          badge: 'AUTO',
-          subtitle: 'Autonomous mixing sets'
+          label: 'Auto DJ',
+          icon: <Compass size={16} strokeWidth={1.5} />,
+          subtitle: 'Autonomous & vibe mixing'
         },
         {
           id: 'studio',
           label: 'DJ Studio',
-          icon: <Disc size={18} />,
-          badge: 'PRO',
+          icon: <Disc size={16} strokeWidth={1.5} />,
           subtitle: 'Dual decks & mixer'
-        },
-        {
-          id: 'party',
-          label: 'Party Mode',
-          icon: <Radio size={18} />,
-          badge: 'SET',
-          subtitle: 'Dynamic energy flow'
-        },
-        {
-          id: 'beginner',
-          label: 'Beginner Player',
-          icon: <PlayCircle size={18} color="var(--accent-cyan)" />,
-          subtitle: '1-click seamless mix'
         },
         ...(ENABLE_MIX_CREATOR
           ? [
               {
                 id: 'creator' as AppView,
                 label: 'Mix Creator',
-                icon: <Sliders size={18} />,
+                icon: <Sliders size={16} strokeWidth={1.5} />,
                 subtitle: 'Timeline mashups'
               }
             ]
@@ -105,7 +89,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
         {
           id: 'settings',
           label: 'Settings',
-          icon: <Settings size={18} />,
+          icon: <Settings size={16} strokeWidth={1.5} />,
           subtitle: 'Audio & cache'
         }
       ]
@@ -116,9 +100,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
     <aside
       data-testid="app-sidebar"
       style={{
-        width: isCollapsed ? '68px' : '234px',
+        width: isCollapsed ? '64px' : '240px',
         backgroundColor: 'var(--bg-secondary)',
-        borderRight: '1px solid var(--border-glass)',
+        borderRight: '1px solid var(--border-default)',
         padding: '16px 8px',
         display: 'flex',
         flexDirection: 'column',
@@ -130,19 +114,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
       }}
     >
       {/* Grouped Navigation Links */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {navSections.map((section, sIndex) => (
-          <div key={section.title} style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+          <div key={section.title} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             {/* Section Header */}
             {!isCollapsed ? (
               <div
                 style={{
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  color: 'var(--text-muted, #64748B)',
-                  padding: sIndex === 0 ? '0 12px 4px 12px' : '8px 12px 4px 12px'
+                  fontSize: '11px',
+                  fontWeight: 500,
+                  color: 'var(--text-muted)',
+                  padding: sIndex === 0 ? '0 12px 4px 12px' : '12px 12px 4px 12px'
                 }}
               >
                 {section.title}
@@ -173,13 +155,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
                     padding: isCollapsed ? '9px 0' : '9px 12px',
                     justifyContent: isCollapsed ? 'center' : 'flex-start',
                     borderRadius: 'var(--radius-sm)',
-                    border: isActive ? '1px solid var(--border-focus)' : '1px solid transparent',
-                    backgroundColor: isActive ? 'var(--bg-card-hover)' : 'transparent',
-                    color: isActive ? 'var(--accent-cyan)' : 'var(--text-secondary)',
-                    fontWeight: isActive ? 600 : 400,
+                    color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    backgroundColor: isActive ? 'var(--bg-surface)' : 'transparent',
+                    border: isActive ? '1px solid var(--border-default)' : '1px solid transparent',
+                    boxShadow: isActive ? 'var(--highlight-top)' : 'none',
+                    fontWeight: isActive ? 500 : 400,
                     fontSize: '13px',
                     cursor: 'pointer',
-                    transition: 'all var(--transition-fast)',
+                    transition: 'background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast)',
                     outline: 'none',
                     position: 'relative'
                   }}
@@ -241,16 +224,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
                     </span>
                   )}
 
-                  {isActive && isCollapsed && (
+                  {isActive && (
                     <div
                       style={{
                         position: 'absolute',
-                        left: '2px',
-                        width: '3px',
-                        height: '18px',
+                        left: '0px',
+                        top: '6px',
+                        bottom: '6px',
+                        width: '2px',
                         borderRadius: '2px',
-                        backgroundColor: 'var(--accent-cyan)',
-                        boxShadow: 'var(--shadow-glow-cyan)'
+                        backgroundColor: 'var(--accent-cyan)'
                       }}
                     />
                   )}

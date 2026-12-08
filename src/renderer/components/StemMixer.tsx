@@ -45,8 +45,8 @@ export const StemMixer: React.FC<StemMixerProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Scissors size={14} color={accentColor} />
-          <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+          <Scissors size={14} strokeWidth={1.5} color="var(--text-secondary)" />
+          <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)' }}>
             STEM ISOLATION MIXER
           </span>
         </div>
@@ -54,9 +54,9 @@ export const StemMixer: React.FC<StemMixerProps> = ({
         {stemState.hasStems ? (
           <span
             style={{
-              fontSize: '10px',
+              fontSize: '11px',
               fontFamily: 'var(--font-mono)',
-              fontWeight: 700,
+              fontWeight: 500,
               color: 'var(--accent-emerald)',
               backgroundColor: 'rgba(16, 185, 129, 0.1)',
               padding: '2px 8px',
@@ -64,7 +64,7 @@ export const StemMixer: React.FC<StemMixerProps> = ({
               border: '1px solid rgba(16, 185, 129, 0.25)'
             }}
           >
-            STEMS ACTIVE
+            Stems active
           </span>
         ) : (
           <Button
@@ -72,9 +72,9 @@ export const StemMixer: React.FC<StemMixerProps> = ({
             size="sm"
             onClick={onSeparateStems}
             disabled={isSeparating}
-            leftIcon={<Scissors size={12} className={isSeparating ? 'pulse-beat' : ''} />}
+            leftIcon={<Scissors size={12} strokeWidth={1.5} />}
           >
-            {isSeparating ? 'ISOLATING STEMS...' : 'ISOLATE VOCALS'}
+            {isSeparating ? 'Isolating stems...' : 'Isolate vocals'}
           </Button>
         )}
       </div>
@@ -95,8 +95,8 @@ export const StemMixer: React.FC<StemMixerProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Mic size={14} color="var(--accent-cyan)" />
-              <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>VOCALS</span>
+              <Mic size={14} strokeWidth={1.5} color="var(--accent-cyan)" />
+              <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)' }}>VOCALS</span>
             </div>
 
             {/* Mute & Solo Buttons */}

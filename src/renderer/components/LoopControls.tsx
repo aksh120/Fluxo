@@ -30,9 +30,9 @@ export const LoopControls: React.FC<LoopControlsProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <Repeat size={13} color={loopState.isActive ? accentColor : 'var(--text-muted)'} />
-          <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
-            BEAT LOOP
+          <Repeat size={14} strokeWidth={1.5} color={loopState.isActive ? accentColor : 'var(--text-muted)'} />
+          <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)' }}>
+            Beat loop
           </span>
         </div>
 
@@ -42,19 +42,19 @@ export const LoopControls: React.FC<LoopControlsProps> = ({
           data-testid={`loop-toggle-${deckId}`}
           style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: '10px',
-            fontWeight: 800,
-            padding: '3px 10px',
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: '11px',
+            fontWeight: 500,
+            padding: '4px 10px',
             borderRadius: 'var(--radius-xs)',
             border: loopState.isActive ? `1px solid ${accentColor}` : '1px solid var(--border-subtle)',
-            backgroundColor: loopState.isActive ? `${accentColor}25` : 'rgba(0, 0, 0, 0.3)',
+            backgroundColor: loopState.isActive ? `${accentColor}20` : 'var(--surface-well)',
             color: loopState.isActive ? accentColor : 'var(--text-muted)',
-            boxShadow: loopState.isActive ? `0 0 10px ${accentColor}40` : 'none',
             cursor: 'pointer',
-            transition: 'all var(--transition-fast)'
+            transition: 'background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast)'
           }}
         >
-          {loopState.isActive ? `LOOP ACTIVE (${loopState.lengthBeats} BEATS)` : 'LOOP OFF'}
+          {loopState.isActive ? `Loop active (${loopState.lengthBeats} beats)` : 'Loop off'}
         </button>
       </div>
 

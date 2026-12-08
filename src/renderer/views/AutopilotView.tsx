@@ -155,13 +155,17 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
     };
   }, [engine]);
 
-  // 60fps tracking loop for authoritative live timecode and waveform synchronization
+  // Throttled tracking loop for live timecode and waveform synchronization (only active while playing/transitioning)
   useEffect(() => {
-    let animId: number;
-    const updateLoop = () => {
+    if (engineState !== 'playing' && engineState !== 'transitioning') {
+      return;
+    }
+
+    const syncFromEngine = () => {
       const activeDeck = engine.getActiveDeckId();
-      setActiveDeckId(activeDeck);
-      setCurrentTrack(engine.getCurrentTrack());
+      setActiveDeckId((prev) => (prev === activeDeck ? prev : activeDeck));
+      const track = engine.getCurrentTrack();
+      setCurrentTrack((prev) => (prev?.id === track?.id ? prev : track));
 
       try {
         const audioEngine = AudioEngine.getInstance();
@@ -179,13 +183,12 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
       } catch {
         // Fallback for test / headless environments
       }
-
-      animId = requestAnimationFrame(updateLoop);
     };
 
-    animId = requestAnimationFrame(updateLoop);
-    return () => cancelAnimationFrame(animId);
-  }, [engine]);
+    syncFromEngine();
+    const intervalId = setInterval(syncFromEngine, 100);
+    return () => clearInterval(intervalId);
+  }, [engine, engineState]);
 
   // Handlers
   const handleToggleStartStop = async () => {
@@ -269,12 +272,10 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'rgba(18, 24, 38, 0.75)',
-          backdropFilter: 'blur(16px)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: '16px',
-          padding: '16px 24px',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+          backgroundColor: 'var(--bg-secondary)',
+          border: '1px solid var(--border-default)',
+          borderRadius: '12px',
+          padding: '16px 24px'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -283,28 +284,28 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
               width: '40px',
               height: '40px',
               borderRadius: 'var(--radius-md)',
-              background: 'var(--accent-cyan)',
+              backgroundColor: 'var(--bg-elevated)',
+              border: '1px solid var(--border-default)',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: 'var(--shadow-sm)'
+              justifyContent: 'center'
             }}
           >
-            <Compass size={22} color="#080809" />
+            <Compass size={18} strokeWidth={1.5} color="var(--accent-cyan)" />
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 800, letterSpacing: '-0.02em' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 500, color: 'var(--text-primary)' }}>
                 FLUXO AUTOPILOT
               </h1>
               <span
                 data-testid="autopilot-state-badge"
                 style={{
                   fontSize: '11px',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  padding: '3px 9px',
-                  borderRadius: '20px',
+                  fontWeight: 500,
+                  fontFamily: 'var(--font-mono)',
+                  padding: '2px 8px',
+                  borderRadius: '6px',
                   backgroundColor:
                     engineState === 'playing'
                       ? 'rgba(16, 185, 129, 0.2)'
@@ -443,63 +444,63 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
           gap: '12px',
-          background: 'rgba(18, 24, 38, 0.5)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderRadius: '14px',
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-default)',
+          borderRadius: '12px',
           padding: '16px 20px'
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '11px', color: '#94A3B8', textTransform: 'uppercase', fontWeight: 600 }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>
             Discovered
           </span>
-          <span style={{ fontSize: '20px', fontWeight: 700, color: '#F8FAFC' }}>
+          <span style={{ fontSize: '20px', fontWeight: 500, fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-primary)' }}>
             {libraryMetrics.totalDiscovered}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '11px', color: '#94A3B8', textTransform: 'uppercase', fontWeight: 600 }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>
             Indexed
           </span>
-          <span style={{ fontSize: '20px', fontWeight: 700, color: '#38BDF8' }}>
+          <span style={{ fontSize: '20px', fontWeight: 500, fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-primary)' }}>
             {libraryMetrics.tracksIndexed}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '11px', color: '#94A3B8', textTransform: 'uppercase', fontWeight: 600 }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>
             Analysed
           </span>
-          <span style={{ fontSize: '20px', fontWeight: 700, color: '#10B981' }}>
+          <span style={{ fontSize: '20px', fontWeight: 500, fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-primary)' }}>
             {libraryMetrics.tracksAnalysed}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '11px', color: '#94A3B8', textTransform: 'uppercase', fontWeight: 600 }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>
             Cached Stems
           </span>
-          <span style={{ fontSize: '20px', fontWeight: 700, color: '#EC4899' }}>
+          <span style={{ fontSize: '20px', fontWeight: 500, fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-primary)' }}>
             {libraryMetrics.tracksWithStems}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '11px', color: '#94A3B8', textTransform: 'uppercase', fontWeight: 600 }}>
-            Awaiting Deep
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>
+            Awaiting deep
           </span>
-          <span style={{ fontSize: '20px', fontWeight: 700, color: '#F59E0B' }}>
+          <span style={{ fontSize: '20px', fontWeight: 500, fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-secondary)' }}>
             {libraryMetrics.tracksAwaitingDeepAnalysis}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '11px', color: '#94A3B8', textTransform: 'uppercase', fontWeight: 600 }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>
             Coverage
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '20px', fontWeight: 700, color: '#A78BFA' }}>
+            <span style={{ fontSize: '20px', fontWeight: 500, fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--accent-cyan)' }}>
               {libraryMetrics.libraryCoveragePercent}%
             </span>
             <div
@@ -647,25 +648,31 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
       {/* 4. Live Performance View (Current Playing & Waveform) */}
       <section
         data-testid="autopilot-live-performance"
+        className="hardware-panel"
         style={{
           display: 'grid',
           gridTemplateColumns: '1.2fr 1fr',
           gap: '20px',
-          background: 'rgba(18, 24, 38, 0.7)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: '16px',
-          padding: '20px',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.25)'
+          borderRadius: '12px',
+          padding: '20px'
         }}
       >
         {/* Left: Now Playing Track + Scrolling Waveform */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--accent-cyan)', letterSpacing: '0.05em' }}>
-              NOW PLAYING • DECK {activeDeckId}
+            <span style={{ fontSize: '11px', fontWeight: 500, fontFamily: 'var(--font-mono)', color: 'var(--accent-cyan)' }}>
+              Now playing · Deck {activeDeckId}
             </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: '#94A3B8' }}>
+            <div
+              className="oled-well"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '2px 8px'
+              }}
+            >
+              <span style={{ fontSize: '12px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-secondary)' }}>
                 {Math.floor(currentTime / 60)}:{(Math.floor(currentTime) % 60).toString().padStart(2, '0')} /{' '}
                 {Math.floor(duration / 60)}:{(Math.floor(duration) % 60).toString().padStart(2, '0')}
               </span>
@@ -697,8 +704,9 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
             <div style={{ overflow: 'hidden' }}>
               <div
                 style={{
+                  fontFamily: 'var(--font-display)',
                   fontSize: '18px',
-                  fontWeight: 700,
+                  fontWeight: 500,
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
                   overflow: 'hidden'
@@ -706,20 +714,19 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
               >
                 {currentTrack ? currentTrack.title : 'No Track Loaded'}
               </div>
-              <div style={{ fontSize: '13px', color: '#94A3B8', marginTop: '2px' }}>
-                {currentTrack ? currentTrack.artist : 'Waiting for Autopilot start'}
+              <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                {currentTrack ? currentTrack.artist : 'Waiting for Auto DJ start'}
               </div>
             </div>
           </div>
 
           {/* Scrolling Real-Time Waveform */}
           <div
+            className="oled-well"
             style={{
               height: '80px',
               borderRadius: '8px',
-              overflow: 'hidden',
-              backgroundColor: 'rgba(0, 0, 0, 0.4)',
-              border: '1px solid rgba(255, 255, 255, 0.06)'
+              overflow: 'hidden'
             }}
           >
             <ScrollingWaveformCanvas
@@ -768,11 +775,34 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                 color: '#FFF',
                 cursor: 'pointer',
                 fontSize: '13px',
-                fontWeight: 600
+                fontWeight: 500
               }}
             >
-              <SkipForward size={15} />
+              <SkipForward size={15} strokeWidth={1.5} />
               <span>Skip Track</span>
+            </button>
+
+            <button
+              data-testid="autopilot-mix-now-btn"
+              onClick={() => engine.executeAutonomousTransition()}
+              disabled={engineState !== 'playing'}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: engineState === 'playing' ? 'var(--accent-cyan)' : 'var(--bg-elevated)',
+                border: '1px solid var(--border-default)',
+                borderRadius: '8px',
+                padding: '8px 14px',
+                color: engineState === 'playing' ? '#080809' : 'var(--text-muted)',
+                cursor: engineState === 'playing' ? 'pointer' : 'not-allowed',
+                fontSize: '13px',
+                fontWeight: 500
+              }}
+              title="Trigger an immediate beatmatched transition to the next track"
+            >
+              <Zap size={15} strokeWidth={1.5} />
+              <span>{engineState === 'transitioning' ? 'Mixing...' : 'Mix now'}</span>
             </button>
 
             {/* User feedback buttons */}
@@ -847,19 +877,20 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 700, color: '#EC4899', letterSpacing: '0.05em' }}>
-                NEXT UP • DECK {activeDeckId === 'A' ? 'B' : 'A'}
+              <span style={{ fontSize: '11px', fontWeight: 500, fontFamily: 'var(--font-mono)', color: 'var(--deck-b-primary)' }}>
+                Next up · Deck {activeDeckId === 'A' ? 'B' : 'A'}
               </span>
               {nextUpcoming && (
                 <span
                   style={{
                     fontSize: '11px',
-                    fontWeight: 700,
-                    padding: '3px 8px',
-                    borderRadius: '10px',
-                    backgroundColor: 'rgba(236, 72, 153, 0.15)',
-                    color: '#EC4899',
-                    border: '1px solid rgba(236, 72, 153, 0.3)'
+                    fontWeight: 500,
+                    fontFamily: 'var(--font-mono)',
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: 'var(--deck-b-bg)',
+                    color: 'var(--deck-b-primary)',
+                    border: '1px solid var(--deck-b-border)'
                   }}
                 >
                   {nextUpcoming.plannedTransition?.family.replace('_', ' ') ?? 'Beatmix'}
@@ -893,8 +924,9 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                 <div style={{ overflow: 'hidden' }}>
                   <div
                     style={{
+                      fontFamily: 'var(--font-display)',
                       fontSize: '16px',
-                      fontWeight: 700,
+                      fontWeight: 500,
                       whiteSpace: 'nowrap',
                       textOverflow: 'ellipsis',
                       overflow: 'hidden'
@@ -941,20 +973,19 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
       {/* 5. Upcoming Set (Queue Management & Locking) */}
       <section
         data-testid="upcoming-set-section"
+        className="hardware-panel"
         style={{
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
-          background: 'rgba(18, 24, 38, 0.7)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: '16px',
+          borderRadius: '12px',
           padding: '20px'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, letterSpacing: '-0.01em' }}>
-              UPCOMING SET ({upcomingQueue.length} Tracks)
+            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '16px', fontWeight: 500 }}>
+              Upcoming set ({upcomingQueue.length} tracks)
             </h2>
             <span style={{ fontSize: '12px', color: '#94A3B8' }}>
               Autonomous lookahead sequence • Pinned tracks are preserved upon regeneration

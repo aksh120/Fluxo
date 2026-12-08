@@ -18,7 +18,6 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(8, 8, 9, 0.85)',
-        backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -67,8 +66,8 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
               <Keyboard size={18} />
             </div>
             <div>
-              <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                Keyboard Shortcuts & Hotkeys
+              <h3 style={{ fontSize: '15px', fontWeight: 500, margin: 0, color: 'var(--text-primary)' }}>
+                Keyboard shortcuts & hotkeys
               </h3>
               <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-secondary)' }}>
                 Full hands-free DJ performance controls and accessibility hotkeys
@@ -118,9 +117,8 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
                   borderRadius: '4px',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '11px',
-                  fontWeight: 700,
-                  color: 'var(--accent-cyan)',
-                  boxShadow: '0 2px 4px rgba(0, 0, 0, 0.3)'
+                  fontWeight: 500,
+                  color: 'var(--accent-cyan)'
                 }}
               >
                 {sc.combination}

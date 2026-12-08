@@ -91,15 +91,15 @@ export const StudioLibraryPanel: React.FC<StudioLibraryPanelProps> = ({
   return (
     <div
       data-testid="studio-library-panel"
-      className={`w-80 h-full bg-slate-900/95 border-r border-slate-800 flex flex-col backdrop-blur-xl shrink-0 ${className}`}
+      className={`w-80 h-full bg-[var(--bg-secondary)] border-r border-[var(--border-default)] flex flex-col shrink-0 ${className}`}
     >
       {/* Search & Header Strip */}
-      <div className="p-3.5 border-b border-slate-800 flex flex-col gap-2.5">
+      <div className="p-4 border-b border-[var(--border-default)] flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Music className="w-4 h-4 text-cyan-400" />
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
-              Studio Library ({tracks.length})
+            <Music className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+            <span className="text-xs font-medium text-[var(--text-primary)]">
+              Studio library ({tracks.length})
             </span>
           </div>
           {referenceBpm && (
@@ -111,24 +111,24 @@ export const StudioLibraryPanel: React.FC<StudioLibraryPanelProps> = ({
 
         {/* Search input */}
         <div className="relative w-full">
-          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
           <input
             type="text"
             placeholder="Search title, artist, BPM..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-950/80 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors"
+            className="w-full bg-[var(--bg-input)] border border-[var(--border-default)] rounded-lg pl-9 pr-3 py-1.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-cyan)] transition-colors"
           />
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => setFilterMode('all')}
-            className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase transition-colors ${
+            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
               filterMode === 'all'
-                ? 'bg-slate-700 text-white'
-                : 'bg-slate-800/60 text-slate-400 hover:text-slate-200'
+                ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-hover)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
             }`}
           >
             All
@@ -136,24 +136,24 @@ export const StudioLibraryPanel: React.FC<StudioLibraryPanelProps> = ({
           <button
             onClick={() => setFilterMode('bpm_match')}
             disabled={!referenceBpm}
-            className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase transition-colors disabled:opacity-30 ${
+            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-30 ${
               filterMode === 'bpm_match'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                : 'bg-slate-800/60 text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/35'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
             }`}
           >
-            BPM Match
+            BPM match
           </button>
           <button
             onClick={() => setFilterMode('key_match')}
             disabled={!referenceKey}
-            className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase transition-colors disabled:opacity-30 ${
+            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-30 ${
               filterMode === 'key_match'
-                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
-                : 'bg-slate-800/60 text-slate-400 hover:text-slate-200'
+                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/35'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
             }`}
           >
-            Key Match
+            Key match
           </button>
         </div>
       </div>
@@ -170,7 +170,7 @@ export const StudioLibraryPanel: React.FC<StudioLibraryPanelProps> = ({
                 e.dataTransfer.effectAllowed = 'copy';
               }}
               data-testid={`library-row-${track.id}`}
-              className="p-2.5 rounded-xl hover:bg-slate-800/60 transition-all flex flex-col gap-1.5 group cursor-grab active:cursor-grabbing border border-transparent hover:border-slate-700/60"
+              className="p-2.5 rounded-lg hover:bg-[var(--bg-surface-hover)] transition-colors flex flex-col gap-1.5 group cursor-grab active:cursor-grabbing border border-transparent hover:border-[var(--border-default)]"
             >
               <div className="flex items-center gap-2.5">
                 {/* Vinyl / Cover Art Thumbnail */}
@@ -212,14 +212,14 @@ export const StudioLibraryPanel: React.FC<StudioLibraryPanelProps> = ({
                   <button
                     onClick={() => onLoadDeckA(track)}
                     title="Load to Deck A"
-                    className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 transition-colors border border-cyan-500/40"
+                    className="px-2 py-0.5 rounded text-[11px] font-medium bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 transition-colors border border-cyan-500/35"
                   >
                     Deck A
                   </button>
                   <button
                     onClick={() => onLoadDeckB(track)}
                     title="Load to Deck B"
-                    className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-pink-500/20 text-pink-300 hover:bg-pink-500 hover:text-slate-950 transition-colors border border-pink-500/40"
+                    className="px-2 py-0.5 rounded text-[11px] font-medium bg-pink-500/15 text-pink-300 hover:bg-pink-500 hover:text-slate-950 transition-colors border border-pink-500/35"
                   >
                     Deck B
                   </button>

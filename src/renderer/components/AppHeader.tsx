@@ -22,37 +22,36 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ platformInfo }) => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        height: '42px',
+        height: '44px',
         padding: '0 16px',
         backgroundColor: 'var(--bg-secondary)',
-        borderBottom: '1px solid var(--border-glass)',
+        borderBottom: '1px solid var(--border-default)',
         WebkitAppRegion: 'drag',
         userSelect: 'none',
         flexShrink: 0
       } as React.CSSProperties}
     >
       {/* Brand & Logo */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <div
           style={{
             width: '24px',
             height: '24px',
             borderRadius: 'var(--radius-sm)',
-            background: 'var(--accent-cyan)',
+            backgroundColor: 'var(--bg-elevated)',
+            border: '1px solid var(--border-default)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: 'var(--shadow-sm)'
+            justifyContent: 'center'
           }}
         >
-          <Music size={13} color="#080809" strokeWidth={2.6} />
+          <Music size={14} color="var(--accent-cyan)" strokeWidth={1.5} />
         </div>
         <span
           style={{
             fontFamily: 'var(--font-display)',
-            fontWeight: 700,
+            fontWeight: 600,
             fontSize: '14px',
-            letterSpacing: '0.04em',
             color: 'var(--text-primary)'
           }}
         >
@@ -65,12 +64,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ platformInfo }) => {
             marginLeft: '4px',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px'
+            gap: '8px'
           }}
         >
           <span>Dual-Deck DJ Audio Engine</span>
-          <span style={{ color: 'var(--border-default)' }}>•</span>
-          <span style={{ color: 'var(--text-secondary)', fontSize: '10px' }}>v1.0.0</span>
+          <span style={{ color: 'var(--border-default)' }}>·</span>
+          <span style={{ color: 'var(--text-secondary)', fontSize: '11px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>v1.0.0</span>
         </span>
       </div>
 
@@ -95,7 +94,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ platformInfo }) => {
               title={platformInfo.ffmpegAvailable ? 'FFmpeg Core Connected' : 'FFmpeg Not Found'}
             >
               {platformInfo.ffmpegAvailable ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
-              <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)' }}>FFMPEG</span>
+              <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)' }}>FFMPEG</span>
             </div>
 
             <div

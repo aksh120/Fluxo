@@ -114,11 +114,12 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '10px',
-            backgroundColor: 'var(--bg-card)',
-            border: '1px solid var(--border-glass)',
-            borderRadius: 'var(--radius-md)',
-            padding: '8px 14px',
+            gap: '8px',
+            backgroundColor: 'var(--surface-well)',
+            border: '1px solid var(--border-default)',
+            boxShadow: 'var(--well-shadow)',
+            borderRadius: 'var(--radius-sm)',
+            padding: '8px 12px',
             width: '100%',
             maxWidth: '380px'
           }}
@@ -157,7 +158,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
         {/* Library Stats & Import Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: '12px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-muted)' }}>
             {filteredAndSortedTracks.length} {filteredAndSortedTracks.length === 1 ? 'track' : 'tracks'}
           </span>
 
@@ -196,7 +197,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div className="pulse-indicator" style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-cyan)' }} />
+            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-cyan)' }} />
             <span>
               {scanProgress.phase === 'scanning' ? 'Discovering audio files...' : 'Extracting audio tags...'}
             </span>
@@ -224,23 +225,22 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         >
           <div
             style={{
-              width: '64px',
-              height: '64px',
+              width: '56px',
+              height: '56px',
               borderRadius: '50%',
-              backgroundColor: 'rgba(0, 242, 254, 0.08)',
-              border: '1px solid rgba(0, 242, 254, 0.25)',
+              backgroundColor: 'var(--bg-elevated)',
+              border: '1px solid var(--border-default)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginBottom: '16px',
-              boxShadow: 'var(--shadow-glow-cyan)'
+              marginBottom: '16px'
             }}
           >
-            <Music size={28} color="var(--accent-cyan)" />
+            <Music size={24} strokeWidth={1.5} color="var(--text-secondary)" />
           </div>
 
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 700, marginBottom: '8px' }}>
-            {searchQuery ? 'No Tracks Matched Your Query' : 'Your Music Library is Empty'}
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 500, marginBottom: '8px' }}>
+            {searchQuery ? 'No matching tracks' : 'Your Music Library is Empty'}
           </h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: '13px', maxWidth: '420px', marginBottom: '24px' }}>
             {searchQuery
@@ -281,14 +281,13 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             <thead>
               <tr
                 style={{
-                  borderBottom: '1px solid var(--border-glass)',
+                  borderBottom: '1px solid var(--border-default)',
                   color: 'var(--text-muted)',
-                  fontSize: '11px',
-                  textTransform: 'uppercase',
+                  fontSize: '12px',
+                  fontWeight: 500,
                   position: 'sticky',
                   top: 0,
-                  backgroundColor: 'rgba(11, 15, 25, 0.95)',
-                  backdropFilter: 'blur(10px)',
+                  backgroundColor: 'var(--bg-secondary)',
                   zIndex: 2,
                   userSelect: 'none'
                 }}
@@ -436,16 +435,15 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   <td style={{ padding: '10px 16px', textAlign: 'center' }}>
                     <span
                       style={{
-                        fontSize: '10px',
-                        textTransform: 'uppercase',
-                        padding: '2px 6px',
-                        borderRadius: '3px',
-                        backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                        fontSize: '11px',
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        backgroundColor: 'var(--bg-elevated)',
                         color: 'var(--text-secondary)',
                         fontFamily: 'var(--font-mono)'
                       }}
                     >
-                      {track.format}
+                      {track.format.toUpperCase()}
                     </span>
                   </td>
 
@@ -458,17 +456,17 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                             title="Load on Deck A"
                             onClick={() => onLoadDeck('A', track)}
                             style={{
-                              background: 'rgba(0, 242, 254, 0.12)',
-                              border: '1px solid rgba(0, 242, 254, 0.3)',
+                              background: 'rgba(56, 189, 248, 0.1)',
+                              border: '1px solid rgba(56, 189, 248, 0.3)',
                               color: 'var(--accent-cyan)',
-                              fontSize: '10px',
-                              fontWeight: 700,
+                              fontSize: '11px',
+                              fontWeight: 500,
                               borderRadius: '4px',
-                              padding: '4px 7px',
+                              padding: '4px 8px',
                               cursor: 'pointer'
                             }}
                           >
-                            DECK A
+                            Deck A
                           </button>
                           <button
                             title="Load on Deck B"
@@ -477,14 +475,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                               background: 'var(--deck-b-bg)',
                               border: '1px solid var(--deck-b-border)',
                               color: 'var(--deck-b-primary)',
-                              fontSize: '10px',
-                              fontWeight: 700,
+                              fontSize: '11px',
+                              fontWeight: 500,
                               borderRadius: '4px',
-                              padding: '4px 7px',
+                              padding: '4px 8px',
                               cursor: 'pointer'
                             }}
                           >
-                            DECK B
+                            Deck B
                           </button>
                         </>
                       )}

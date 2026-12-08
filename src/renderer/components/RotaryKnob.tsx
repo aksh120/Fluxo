@@ -87,12 +87,10 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
       <span
         style={{
-          fontFamily: 'var(--font-display)',
-          fontSize: '10px',
-          fontWeight: 700,
-          color: isKilled ? 'var(--accent-rose)' : 'var(--text-muted)',
-          letterSpacing: '0.06em',
-          textTransform: 'uppercase'
+          fontFamily: 'var(--font-body)',
+          fontSize: '11px',
+          fontWeight: 500,
+          color: isKilled ? 'var(--accent-rose)' : 'var(--text-muted)'
         }}
       >
         {label}
@@ -110,13 +108,13 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
           height: `${size}px`,
           borderRadius: '50%',
           backgroundColor: 'var(--bg-tertiary)',
-          border: isKilled ? '2px solid var(--accent-rose)' : `2px solid rgba(255, 255, 255, 0.1)`,
-          boxShadow: isDragging ? `0 0 14px ${getAccentColor()}` : '0 4px 10px rgba(0, 0, 0, 0.5)',
+          border: isKilled ? '2px solid var(--accent-rose)' : '2px solid var(--border-default)',
+          boxShadow: isDragging ? 'var(--shadow-md)' : 'var(--shadow-sm)',
           cursor: 'ns-resize',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          transition: 'box-shadow var(--transition-fast)'
+          transition: 'border-color var(--transition-fast)'
         }}
       >
         {/* Inner metal ring */}
@@ -125,7 +123,8 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
             width: `${size - 10}px`,
             height: `${size - 10}px`,
             borderRadius: '50%',
-            background: 'linear-gradient(145deg, #242429, #111113)',
+            backgroundColor: '#1C1C20',
+            border: '1px solid var(--border-subtle)',
             position: 'relative'
           }}
         >
@@ -138,7 +137,6 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
               width: '2px',
               height: `${(size - 10) / 2 - 4}px`,
               backgroundColor: getAccentColor(),
-              boxShadow: `0 0 6px ${getAccentColor()}`,
               borderRadius: '1px',
               transformOrigin: `center ${(size - 10) / 2 - 3}px`,
               transform: `translateX(-50%) rotate(${angle}deg)`

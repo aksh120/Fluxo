@@ -32,10 +32,12 @@ export default function App() {
 
   const [activeView, setActiveView] = useState<AppView>('library');
 
-  // Guard against navigating to hidden Mix Creator view
+  // Guard against navigating to hidden or consolidated views
   useEffect(() => {
     if (!ENABLE_MIX_CREATOR && activeView === 'creator') {
       setActiveView('library');
+    } else if (activeView === 'party' || activeView === 'beginner') {
+      setActiveView('autopilot');
     }
   }, [activeView]);
   const [tracks, setTracks] = useState<TrackMetadata[]>([]);
@@ -192,58 +194,65 @@ export default function App() {
     }
   };
 
-  // 60 FPS Real-Time Audio Timecode Synchronization Loop (active when playing)
+  // Throttled Audio Timecode Synchronization Loop (only active while playing or transitioning)
+  const activeDeckIdRef = useRef(activeDeckId);
+  activeDeckIdRef.current = activeDeckId;
+  const currentTrackIdRef = useRef<string | undefined>(undefined);
+
+  const isAnyDeckPlaying = deckAState.isPlaying || deckBState.isPlaying || isTransitioning;
+
   useEffect(() => {
-    let animId: number;
-    const updateTimecode = () => {
+    if (!isAnyDeckPlaying) return;
+
+    const intervalId = setInterval(() => {
       const engine = audioEngineRef.current;
-      if (engine && (engine.deckA.isPlaying || engine.deckB.isPlaying || isTransitioning)) {
-        setDeckAState(engine.deckA.getState());
-        setDeckBState(engine.deckB.getState());
+      if (!engine) return;
 
-        // Keep active deck and track synchronized if Autopilot is playing
-        try {
-          const autopilot = AutopilotEngine.getInstance();
-          if (autopilot.getState() === 'playing' || autopilot.getState() === 'transitioning') {
-            const autoDeck = autopilot.getActiveDeckId();
-            if (autoDeck !== activeDeckId) {
-              setActiveDeckId(autoDeck);
-            }
-            const autoTrack = autopilot.getCurrentTrack();
-            if (autoTrack && autoTrack.id !== currentTrack?.id) {
-              setCurrentTrack(autoTrack);
-            }
+      const stillPlaying = engine.deckA.isPlaying || engine.deckB.isPlaying || isTransitioning;
+      if (!stillPlaying) return;
+
+      setDeckAState(engine.deckA.getState());
+      setDeckBState(engine.deckB.getState());
+
+      // Keep active deck and track synchronized if Autopilot is playing
+      try {
+        const autopilot = AutopilotEngine.getInstance();
+        if (autopilot.getState() === 'playing' || autopilot.getState() === 'transitioning') {
+          const autoDeck = autopilot.getActiveDeckId();
+          if (autoDeck !== activeDeckIdRef.current) {
+            setActiveDeckId(autoDeck);
           }
-        } catch {
-          // Non-blocking
+          const autoTrack = autopilot.getCurrentTrack();
+          if (autoTrack && autoTrack.id !== currentTrackIdRef.current) {
+            currentTrackIdRef.current = autoTrack.id;
+            setCurrentTrack(autoTrack);
+          }
         }
+      } catch {
+        // Non-blocking
+      }
 
-        // Anticipatory next-track preloading into standby memory (30s before track finish)
-        const activeDeck = activeDeckId === 'A' ? engine.deckA : engine.deckB;
-        if (activeDeck.isPlaying) {
-          const items = queueManagerRef.current.getItems();
-          const currIdx = queueManagerRef.current.getCurrentIndex();
-          const nextItem = currIdx >= 0 && currIdx < items.length - 1 ? items[currIdx + 1] : null;
-          if (nextItem) {
-            engine.preloader.checkAndPreload(
-              activeDeck.currentTime,
-              activeDeck.duration,
-              nextItem.track,
-              window.fluxoAPI ? window.fluxoAPI.readAudioFile : undefined
-            );
-          }
+      // Anticipatory next-track preloading into standby memory (30s before track finish)
+      const activeDeck = activeDeckIdRef.current === 'A' ? engine.deckA : engine.deckB;
+      if (activeDeck.isPlaying) {
+        const items = queueManagerRef.current.getItems();
+        const currIdx = queueManagerRef.current.getCurrentIndex();
+        const nextItem = currIdx >= 0 && currIdx < items.length - 1 ? items[currIdx + 1] : null;
+        if (nextItem) {
+          engine.preloader.checkAndPreload(
+            activeDeck.currentTime,
+            activeDeck.duration,
+            nextItem.track,
+            window.fluxoAPI ? window.fluxoAPI.readAudioFile : undefined
+          );
         }
       }
-      animId = requestAnimationFrame(updateTimecode);
-    };
-
-    animId = requestAnimationFrame(updateTimecode);
-    animFrameRef.current = animId;
+    }, 100);
 
     return () => {
-      cancelAnimationFrame(animId);
+      clearInterval(intervalId);
     };
-  }, [isTransitioning]);
+  }, [isAnyDeckPlaying, isTransitioning]);
 
   // Tab switching & independent playback safety
   const [pendingViewChange, setPendingViewChange] = useState<AppView | null>(null);
@@ -252,7 +261,7 @@ export default function App() {
   const viewNames: Record<AppView, string> = {
     library: 'Music Library',
     youtube: 'YouTube & Online Music',
-    autopilot: 'Fluxo Autopilot',
+    autopilot: 'Auto DJ',
     studio: 'DJ Studio',
     party: 'Party Mode',
     beginner: 'Beginner Player',

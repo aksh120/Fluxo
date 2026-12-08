@@ -636,18 +636,18 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
         className="glass-panel"
         style={{
           padding: '16px 20px',
-          background: 'radial-gradient(ellipse at top left, rgba(239, 68, 68, 0.15), transparent 70%), var(--glass-card)',
-          border: '1px solid rgba(239, 68, 68, 0.3)',
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-default)',
           borderRadius: '12px'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#EF4444' }}>
-            <Youtube size={24} />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)' }}>
+            <Youtube size={18} strokeWidth={1.5} color="var(--text-secondary)" />
             <span
               style={{
                 fontFamily: 'var(--font-display)',
-                fontWeight: 800,
+                fontWeight: 500,
                 fontSize: '18px',
                 color: 'var(--text-primary)'
               }}
@@ -783,7 +783,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
               variant="primary"
               onClick={handleSearch}
               disabled={isSearching}
-              leftIcon={isSearching ? <Zap size={14} className="pulse-beat" /> : <Search size={14} />}
+              leftIcon={isSearching ? <Zap size={14} strokeWidth={1.5} /> : <Search size={14} strokeWidth={1.5} />}
             >
               {isSearching ? 'Searching...' : 'Search'}
             </Button>
@@ -1111,17 +1111,18 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
                     <span>{detectedPlaylist.title}</span>
                     <span
                       style={{
-                        fontSize: '10px',
-                        fontWeight: 700,
+                        fontSize: '11px',
+                        fontWeight: 500,
+                        fontFamily: 'var(--font-mono)',
+                        fontVariantNumeric: 'tabular-nums',
                         backgroundColor: 'var(--bg-surface)',
                         color: 'var(--text-secondary)',
                         border: '1px solid var(--border-default)',
-                        padding: '1px 6px',
-                        borderRadius: 'var(--radius-xs)',
-                        textTransform: 'uppercase'
+                        padding: '2px 8px',
+                        borderRadius: 'var(--radius-xs)'
                       }}
                     >
-                      {detectedPlaylist.trackCount} Tracks
+                      {detectedPlaylist.trackCount} tracks
                     </span>
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -1592,7 +1593,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({
                         size="sm"
                         onClick={() => handleExtractAudio(item)}
                         disabled={isExtractingThis}
-                        leftIcon={isExtractingThis ? <Zap size={13} className="pulse-beat" /> : <Download size={13} />}
+                        leftIcon={isExtractingThis ? <Zap size={13} strokeWidth={1.5} /> : <Download size={13} strokeWidth={1.5} />}
                       >
                         {isExtractingThis ? 'Extracting...' : 'Extract'}
                       </Button>

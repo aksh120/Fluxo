@@ -28,8 +28,8 @@ export const CuePads: React.FC<CuePadsProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
-          HOT CUES (1 - 8)
+        <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)' }}>
+          Hot cues (1–8)
         </span>
         <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
           Click to jump • Shift-Click to clear
@@ -73,24 +73,24 @@ export const CuePads: React.FC<CuePadsProps> = ({
                 position: 'relative',
                 height: '46px',
                 borderRadius: 'var(--radius-sm)',
-                border: isAssigned ? `1.5px solid ${color}` : '1px solid var(--border-subtle)',
-                backgroundColor: isAssigned ? `${color}20` : 'rgba(0, 0, 0, 0.3)',
-                boxShadow: isAssigned ? `0 0 12px ${color}35` : 'none',
+                border: isAssigned ? `1px solid ${color}` : '1px solid var(--border-subtle)',
+                backgroundColor: isAssigned ? `${color}18` : 'var(--surface-well)',
                 cursor: 'pointer',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: '4px',
-                transition: 'all var(--transition-fast)'
+                transition: 'background-color var(--transition-fast), border-color var(--transition-fast)'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <span
                   style={{
                     fontFamily: 'var(--font-mono)',
+                    fontVariantNumeric: 'tabular-nums',
                     fontSize: '11px',
-                    fontWeight: 800,
+                    fontWeight: 600,
                     color: isAssigned ? color : 'var(--text-muted)'
                   }}
                 >
